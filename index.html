@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>검단 눈썹문신 · 인천 아라역 반영구 | 민낯뷰티 인천점</title>
+  <meta name="description" content="인천 검단 눈썹문신, 남자눈썹문신, 반영구 전문. 미대 출신 원장이 피부톤·눈매·골격에 맞춰 1:1 무료 디자인 컨설팅을 진행하는 민낯뷰티 인천점입니다.">
+  <meta property="og:title" content="검단 눈썹문신 · 인천 아라역 반영구 | 민낯뷰티 인천점">
+  <meta property="og:description" content="미대 출신 원장의 1:1 퍼스널 눈썹 디자인 스튜디오, 민낯뷰티 인천점">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-soft: #efece4;
+      --ink: #1e211b;
+      --ink-muted: #666b60;
+      --accent: #5e6650;
+      --accent-dark: #454c3a;
+      --line: rgba(30, 33, 27, 0.1);
+      --radius: 14px;
+      --max-w: 1040px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #151713;
+        --surface: #1e211b;
+        --surface-soft: #262a22;
+        --ink: #f1efe9;
+        --ink-muted: #a6ab9e;
+        --accent: #8f9a7c;
+        --accent-dark: #a6b292;
+        --line: rgba(241, 239, 233, 0.12);
+      }
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: calc(48px + env(safe-area-inset-bottom));
+    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; width: 100%; object-fit: cover; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      font-family: 'Hahmlet', 'Pretendard', serif;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand span {
+      font-family: 'Pretendard', sans-serif;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-left: 6px;
+      letter-spacing: 0.04em;
+    }
+    nav {
+      display: flex;
+      gap: 16px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-size: 13px;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+    nav::-webkit-scrollbar { display: none; }
+    nav a:hover { color: var(--ink); }
+
+    /* Container */
+    .wrap {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+    section {
+      padding: 56px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    h1, h2, h3 {
+      font-family: 'Hahmlet', 'Pretendard', serif;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+    }
+    h2 { font-size: clamp(22px, 4vw, 30px); margin-bottom: 14px; }
+    .lead { color: var(--ink-muted); font-size: 15px; max-width: 600px; }
+
+    /* Hero */
+    .hero {
+      padding: 40px 0 56px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (min-width: 760px) {
+      .hero { grid-template-columns: 1.15fr 0.85fr; gap: 44px; padding: 64px 0; }
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 42px);
+      margin-bottom: 16px;
+    }
+    .hero p {
+      color: var(--ink-muted);
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 13px 22px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      transition: opacity 0.2s;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+    .btn-ghost {
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .hero-img {
+      border-radius: var(--radius);
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+    }
+    .hero-img img { height: 100%; }
+
+    /* About */
+    .about-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .about-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .pillar {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .pillar-num {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .pillar h3 { font-size: 17px; margin-bottom: 6px; font-family: 'Pretendard', sans-serif; font-weight: 700; }
+    .pillar p { font-size: 13.5px; color: var(--ink-muted); }
+
+    /* Services */
+    .svc-grid {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 680px) {
+      .svc-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .svc-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .svc-card img {
+      aspect-ratio: 16 / 10;
+    }
+    .svc-body {
+      padding: 18px 20px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .svc-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+    }
+    .svc-body h3 { font-size: 18px; font-family: 'Pretendard', sans-serif; font-weight: 700; }
+    .svc-body p { font-size: 13.5px; color: var(--ink-muted); }
+    .lash-box {
+      margin-top: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .lash-box h3 {
+      font-family: 'Pretendard', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .price-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    @media (min-width: 680px) {
+      .price-list { grid-template-columns: repeat(2, 1fr); gap: 10px 28px; }
+    }
+    .price-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 14px;
+    }
+    .price-item strong { font-weight: 600; }
+
+    /* Before & After */
+    .ba-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 720px) {
+      .ba-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    .ba-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .ba-card img { aspect-ratio: 4 / 5; }
+    .ba-meta {
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+    }
+    .ba-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .note-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-soft);
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Process */
+    .proc-grid {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    @media (min-width: 720px) {
+      .proc-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .step {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .step-no {
+      font-family: 'Hahmlet', serif;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .step h3 { font-family: 'Pretendard', sans-serif; font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .step p { font-size: 13px; color: var(--ink-muted); }
+
+    /* Studio */
+    .studio-card {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    @media (min-width: 720px) {
+      .studio-card { grid-template-columns: 1.2fr 0.8fr; align-items: center; }
+    }
+    .info-row {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 8px;
+      padding: 7px 0;
+      font-size: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: var(--ink-muted); font-weight: 500; }
+    .area-line {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+    .studio-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    footer {
+      padding: 28px 20px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <a href="#" class="brand">MINNAT BEAUTY<span>인천 검단</span></a>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#before-after">Before &amp; After</a>
+      <a href="#process">Process</a>
+      <a href="#studio">Studio</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero -->
+  <section class="hero" id="top">
+    <div>
+      <div class="eyebrow">INCHEON GEOMDAN · ARA STATION</div>
+      <h1>자연스럽게, 나답게.<br>인상을 디자인하는 눈썹</h1>
+      <p>미대 출신 원장(미용 부전공)이 피부톤과 눈매, 골격을 먼저 읽고 1:1 무료 디자인 컨설팅으로 가장 자연스러운 균형을 찾습니다.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://m.booking.naver.com/booking/13/bizes/1102051" target="_blank" rel="noopener">네이버 예약하기</a>
+        <a class="btn btn-ghost" href="#services">시술 안내 보기</a>
+      </div>
+    </div>
+    <div class="hero-img">
+      <img src="images/intro.jpg" alt="민낯뷰티 인천점 스튜디오">
+    </div>
+  </section>
+
+  <!-- About -->
+  <section id="about">
+    <div class="eyebrow">ABOUT</div>
+    <h2>그리는 것이 아니라,<br>시간이 지나도 예쁜 디자인</h2>
+    <p class="lead">인천 검단 아라역 도보 3분, 민낯뷰티 인천점은 찍어낸 듯 똑같은 눈썹을 그리지 않습니다.</p>
+
+    <div class="about-grid">
+      <div class="pillar">
+        <div class="pillar-num">01</div>
+        <h3>1:1 무료 디자인 컨설팅</h3>
+        <p>피부톤, 골격, 평소 표정과 메이크업 습관까지 보고 어울리는 형태를 먼저 제안합니다.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">02</div>
+        <h3>1~2년 뒤 잔여색감까지</h3>
+        <p>시술 직후만 진한 눈썹이 아니라 시간이 흐른 뒤 남는 잔여색감까지 고려해 배합합니다.</p>
+      </div>
+      <div class="pillar">
+        <div class="pillar-num">03</div>
+        <h3>1회 리터치 포함 · 1:1 예약제</h3>
+        <p>모든 반영구 시술은 리터치 1회가 포함되며, 1인 프라이빗 공간에서 여유롭게 진행됩니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <div class="eyebrow">SERVICES</div>
+    <h2>나에게 맞는 시술 안내</h2>
+    <p class="lead">과하지 않게, 내 본연의 결을 살리는 민낯뷰티 인천점의 시그니처 라인입니다.</p>
+
+    <div class="svc-grid">
+      <article class="svc-card">
+        <img src="images/brow.jpg" alt="시그니처 눈썹 · 자연눈썹">
+        <div class="svc-body">
+          <span class="svc-tag">SIGNATURE BROW</span>
+          <h3>시그니처 눈썹 (결+면) · 자연눈썹</h3>
+          <p>본래 눈썹 결을 살리는 자연눈썹부터 결감과 은은한 음영을 함께 넣는 시그니처(콤보), 티 나지 않는 남자눈썹까지 1:1로 맞춥니다.</p>
+        </div>
+      </article>
+
+      <article class="svc-card">
+        <img src="images/lip.jpg" alt="입술 반영구">
+        <div class="svc-body">
+          <span class="svc-tag">LIP COLOR CHANGE</span>
+          <h3>퍼스널 립 컬러 체인지</h3>
+          <p>칙칙한 입술 톤을 맑게 보정하고 민낯에서도 생기 있는 혈색을 남깁니다. (1회 리터치 포함)</p>
+        </div>
+      </article>
+
+      <article class="svc-card">
+        <img src="images/eyeline.jpg" alt="점막 아이라인">
+        <div class="svc-body">
+          <span class="svc-tag">EYE LINE</span>
+          <h3>또렷한 점막 아이라인</h3>
+          <p>눈매 길이에 맞춰 점막 사이를 촘촘하게 채워 번짐 없이 깔끔하고 선명한 눈매를 완성합니다.</p>
+        </div>
+      </article>
+
+      <article class="svc-card">
+        <img src="images/hair.jpg" alt="헤어라인 페인팅">
+        <div class="svc-body">
+          <span class="svc-tag">HAIR PAINTING</span>
+          <h3>내추럴 헤어라인 페인팅</h3>
+          <p>비어 보이는 M자·이마 라인을 실제 모발 굵기와 결 방향에 맞춰 자연스럽게 채워 줍니다.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Before & After -->
+  <section id="before-after">
+    <div class="eyebrow">BEFORE &amp; AFTER</div>
+    <h2>결과로 확인하는 디테일</h2>
+    <p class="lead">시술 직후에도 어색하지 않고, 일상에서 자연스럽게 어우러지는 시술 사례입니다.</p>
+
+    <div class="ba-grid">
+      <div class="ba-card">
+        <img src="images/brow-ba-1.jpg" alt="시그니처 눈썹 시술 전후">
+        <div class="ba-meta"><span>시그니처 눈썹 (결+면)</span><span class="ba-badge">Before · After</span></div>
+      </div>
+      <div class="ba-card">
+        <img src="images/brow-ba-4.jpg" alt="세미아치 섀도우 브로우 시술 전후">
+        <div class="ba-meta"><span>세미아치 · 섀도우 브로우</span><span class="ba-badge">1:1 디자인</span></div>
+      </div>
+      <div class="ba-card">
+        <img src="images/man-brow-2.jpg" alt="남자눈썹 시그니처 컨설팅 전후">
+        <div class="ba-meta"><span>남자눈썹 · 시그니처 맨즈</span><span class="ba-badge">Before · After</span></div>
+      </div>
+      <div class="ba-card">
+        <img src="images/man-brow-3.jpg" alt="남자눈썹 앞머리·뒷모 보완 전후">
+        <div class="ba-meta"><span>남자눈썹 · 앞머리·뒷모 보완</span><span class="ba-badge">결 살림</span></div>
+      </div>
+      <div class="ba-card">
+        <img src="images/lip-ba-1.jpg" alt="입술 반영구 작업전 탈각후 리터치 비교">
+        <div class="ba-meta"><span>입술 · 작업전→탈각후→리터치</span><span class="ba-badge">3단 비교</span></div>
+      </div>
+      <div class="ba-card">
+        <img src="images/lip-ba-3.jpg" alt="입술 1:1 멜라닌 맞춤 탈각후">
+        <div class="ba-meta"><span>입술 · 1:1 멜라닌 맞춤</span><span class="ba-badge">탈각 후</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Process -->
+  <section id="process">
+    <div class="eyebrow">PROCESS</div>
+    <h2>처음부터 끝까지, 맞춤 과정</h2>
+    <div class="proc-grid">
+      <div class="step">
+        <div class="step-no">01</div>
+        <h3>사전 컨설팅</h3>
+        <p>피부톤, 눈매, 골격과 평소 스타일을 함께 살펴봅니다.</p>
+      </div>
+      <div class="step">
+        <div class="step-no">02</div>
+        <h3>디자인 확정</h3>
+        <p>비율을 맞춰 디자인을 그려보고 충분히 확인한 뒤 결정합니다.</p>
+      </div>
+      <div class="step">
+        <div class="step-no">03</div>
+        <h3>맞춤 시술</h3>
+        <p>위생 세팅 후 한 올씩 섬세하게 디자인을 완성합니다.</p>
+      </div>
+      <div class="step">
+        <div class="step-no">04</div>
+        <h3>사후관리 · 리터치</h3>
+        <p>탈각·착색 관리법 안내 및 1회 리터치로 완성도를 높입니다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Studio -->
+  <section id="studio">
+    <div class="eyebrow">STUDIO</div>
+    <h2>민낯뷰티 인천점 오시는 길</h2>
+    <div class="studio-card">
+      <div>
+        <div class="info-row"><span class="info-label">주소</span><span>인천 검단구 바리미로 21, 국제프라자3차 501호 (아라역 2번 출구)</span></div>
+        <div class="info-row"><span class="info-label">영업시간</span><span>월~토 11:00 – 21:00 (일요일 휴무 · 100% 예약제)</span></div>
+        <div class="info-row"><span class="info-label">상담·문의</span><span>010-2231-2471</span></div>
+        <div class="info-row"><span class="info-label">인스타그램</span><span>@minnot_incheon</span></div>
+        <p class="area-line">검단신도시 · 아라역 · 원당동 · 청라 · 김포 · 인천 전역에서 많이 찾아주십니다.</p>
+      </div>
+      <div class="studio-actions">
+        <a class="btn btn-primary" href="https://m.booking.naver.com/booking/13/bizes/1102051" target="_blank" rel="noopener">네이버 예약 바로가기</a>
+        <a class="btn btn-ghost" href="https://map.naver.com/p/entry/place/1252068316" target="_blank" rel="noopener">네이버 지도 길찾기</a>
+        <a class="btn btn-ghost" href="tel:010-2231-2471">전화 · 문자 문의</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  민낯뷰티 인천점 · 인천광역시 검단구 바리미로 21, 국제프라자3차 501호
+</footer>
+
+</body>
+</html>
