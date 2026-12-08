@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://dmsal12549-sketch.github.io/minnat-beauty-incheon/sitemap.xml
+Sitemap: https://dmsal12549-sketch.github.io/sitemap.xml
