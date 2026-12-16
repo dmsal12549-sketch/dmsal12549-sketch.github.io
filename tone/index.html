@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>민낯뷰티 · 핑크크림 보정기</title>
+<style>
+  :root {
+    --bg: #FAF7F5;
+    --surface: #FFFFFF;
+    --surface-2: #F3ECE8;
+    --border: #E8DDD7;
+    --text: #2B2220;
+    --text-sub: #7D6D68;
+    --accent: #C77D84;
+    --accent-dark: #A95F67;
+    --accent-soft: #F9EBEC;
+    --shadow: 0 8px 28px rgba(43, 34, 32, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #181414;
+      --surface: #221D1D;
+      --surface-2: #2C2525;
+      --border: #3A3030;
+      --text: #F5EFEF;
+      --text-sub: #A99B9B;
+      --accent: #D98E95;
+      --accent-dark: #C2747B;
+      --accent-soft: rgba(217, 142, 149, 0.16);
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100vh;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 2px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .brand-kicker {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .btn-pill {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 8px 13px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-pill.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-pill:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 760px) {
+    .grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      align-items: start;
+    }
+  }
+  .stage-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .drop-zone {
+    position: relative;
+    border-radius: 14px;
+    background: var(--surface-2);
+    border: 1.5px dashed var(--border);
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+    user-select: none;
+  }
+  .drop-zone.has-image {
+    border: none;
+    min-height: 220px;
+    background: #111;
+    cursor: default;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .empty-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 16px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .empty-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .empty-desc {
+    font-size: 13px;
+    color: var(--text-sub);
+    line-height: 1.45;
+  }
+  canvas#previewCanvas {
+    display: none;
+    max-width: 100%;
+    max-height: 62vh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  .drop-zone.has-image canvas#previewCanvas {
+    display: block;
+  }
+  .compare-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(20, 16, 16, 0.65);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 999px;
+    backdrop-filter: blur(6px);
+    display: none;
+    pointer-events: none;
+  }
+  .drop-zone.has-image .compare-badge {
+    display: block;
+  }
+  .stage-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .stage-bar.visible {
+    display: flex;
+  }
+  .ratio-group {
+    display: flex;
+    gap: 6px;
+  }
+  .chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-sub);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  .controls-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .section-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .preset-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 14px;
+    padding: 10px 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .preset-btn.active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-dark);
+  }
+  .swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 2px solid rgba(255,255,255,0.85);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+  }
+  .sliders {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .slider-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .slider-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .slider-val {
+    color: var(--accent-dark);
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--accent);
+    height: 6px;
+    cursor: pointer;
+  }
+  .save-bar {
+    display: flex;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .btn-save {
+    flex: 1;
+    border: none;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #fff;
+    padding: 14px 16px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn-save:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .btn-reset {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-sub);
+    border-radius: 14px;
+    padding: 14px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .status-msg {
+    font-size: 12px;
+    color: var(--text-sub);
+    text-align: center;
+    min-height: 16px;
+  }
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="brand-kicker">MINNAT BEAUTY · STUDIO</span>
+      <h1>핑크크림 사진 보정기</h1>
+    </div>
+    <div class="header-actions">
+      <button class="btn-pill" id="pickBtn" type="button">사진 고르기</button>
+      <button class="btn-pill primary" id="topSaveBtn" type="button" disabled>저장</button>
+    </div>
+  </header>
+
+  <input type="file" id="fileInput" accept="image/*">
+
+  <div class="grid">
+    <div class="stage-card">
+      <div class="drop-zone" id="dropZone">
+        <div class="empty-state" id="emptyState">
+          <div class="empty-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </div>
+          <div class="empty-title">시술 사진을 넣어주세요</div>
+          <div class="empty-desc">넣자마자 브로우향 스타일의 맑은<br>핑크-크림 톤으로 바로 보정돼요</div>
+        </div>
+        <canvas id="previewCanvas"></canvas>
+        <span class="compare-badge" id="compareBadge">보정 후</span>
+      </div>
+
+      <div class="stage-bar" id="stageBar">
+        <div class="ratio-group">
+          <button class="chip active" data-ratio="orig" type="button">원본 비율</button>
+          <button class="chip" data-ratio="3:4" type="button">인스타 3:4</button>
+          <button class="chip" data-ratio="1:1" type="button">정방형 1:1</button>
+        </div>
+        <button class="chip" id="compareBtn" type="button">길게 눌러 원본 보기</button>
+      </div>
+    </div>
+
+    <div class="controls-card">
+      <div>
+        <div class="section-label">
+          <span>톤 프리셋</span>
+        </div>
+        <div class="presets">
+          <button class="preset-btn active" data-preset="roseCream" type="button">
+            <span class="swatch" style="background: linear-gradient(135deg, #F6D8DA, #F3E5DE);"></span>
+            <span>로즈 크림</span>
+          </button>
+          <button class="preset-btn" data-preset="clearPink" type="button">
+            <span class="swatch" style="background: linear-gradient(135deg, #FCE4E8, #FFFFFF);"></span>
+            <span>맑은 핑크</span>
+          </button>
+          <button class="preset-btn" data-preset="softNatural" type="button">
+            <span class="swatch" style="background: linear-gradient(135deg, #F2DCD2, #F8F3EF);"></span>
+            <span>내추럴</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-row">
+          <div class="slider-head"><span>핑크 생기</span><span class="slider-val" id="valPink">65</span></div>
+          <input type="range" id="slPink" min="0" max="100" value="65">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>노란기 빼기</span><span class="slider-val" id="valDeYellow">60</span></div>
+          <input type="range" id="slDeYellow" min="0" max="100" value="60">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>화사한 밝기</span><span class="slider-val" id="valBright">50</span></div>
+          <input type="range" id="slBright" min="0" max="100" value="50">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>피부 결 정돈 (눈썹 보호)</span><span class="slider-val" id="valSmooth">35</span></div>
+          <input type="range" id="slSmooth" min="0" max="100" value="35">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>립·블러셔 생기</span><span class="slider-val" id="valBlush">35</span></div>
+          <input type="range" id="slBlush" min="0" max="100" value="35">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>붉은기(홍조) 정돈</span><span class="slider-val" id="valDeRed">45</span></div>
+          <input type="range" id="slDeRed" min="0" max="100" value="45">
+        </div>
+      </div>
+
+      <div class="save-bar" style="margin-bottom: 12px;">
+        <button class="btn-reset" id="resetBtn" type="button">기본값</button>
+        <button class="btn-save" id="saveBtn" type="button" disabled>원본 화질로 저장</button>
+      </div>
+      <div class="status-msg" id="statusMsg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Save Sheet Modal -->
+<div id="saveModal" style="display:none; position:fixed; inset:0; z-index:9999; background:rgba(0,0,0,0.62); backdrop-filter:blur(4px); align-items:center; justify-content:center; padding:20px;">
+  <div style="background:var(--surface); color:var(--text); border-radius:20px; padding:16px; width:100%; max-width:420px; max-height:86vh; overflow-y:auto; display:flex; flex-direction:column; gap:12px; box-shadow:0 16px 40px rgba(0,0,0,0.35);">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <strong style="font-size:16px;">보정 완료! 저장하기</strong>
+      <button id="closeModalBtn" type="button" style="border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer;">닫기</button>
+    </div>
+    <div style="font-size:13px; color:var(--text-sub); line-height:1.45;">아래 이미지를 <b>길게 눌러 '사진에 저장'</b>하거나, 아래 버튼을 눌러 파일로 저장하세요.<br><span style="font-size:12px;">카톡 내 브라우저라면 다른 브라우저(사파리·크롬)로 열면 더 안정적입니다.</span></div>
+    <img id="resultImg" alt="보정된 이미지" style="width:100%; max-height:48vh; object-fit:contain; border-radius:12px; background:#111; display:block;" />
+    <a id="directSaveLink" class="btn-save" style="text-decoration:none; text-align:center;" download="minnot_retouched.jpg">파일로 저장 · 공유하기</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  const PRESETS = {
+    roseCream:   { pink: 65, deYellow: 60, bright: 50, smooth: 35, blush: 35, deRed: 45 },
+    clearPink:   { pink: 80, deYellow: 75, bright: 62, smooth: 40, blush: 42, deRed: 55 },
+    softNatural: { pink: 42, deYellow: 40, bright: 40, smooth: 25, blush: 22, deRed: 35 }
+  };
+
+  const LS_KEY = 'minnot_photo_tone_settings_v1';
+
+  const fileInput = document.getElementById('fileInput');
+  const pickBtn = document.getElementById('pickBtn');
+  const dropZone = document.getElementById('dropZone');
+  const emptyState = document.getElementById('emptyState');
+  const previewCanvas = document.getElementById('previewCanvas');
+  const compareBadge = document.getElementById('compareBadge');
+  const stageBar = document.getElementById('stageBar');
+  const compareBtn = document.getElementById('compareBtn');
+  const saveBtn = document.getElementById('saveBtn');
+  const topSaveBtn = document.getElementById('topSaveBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const statusMsg = document.getElementById('statusMsg');
+  const saveModal = document.getElementById('saveModal');
+  const closeModalBtn = document.getElementById('closeModalBtn');
+  const directSaveLink = document.getElementById('directSaveLink');
+  const resultImg = document.getElementById('resultImg');
+  let lastBlobUrl = null;
+
+  const slPink = document.getElementById('slPink');
+  const slDeYellow = document.getElementById('slDeYellow');
+  const slBright = document.getElementById('slBright');
+  const slSmooth = document.getElementById('slSmooth');
+  const slBlush = document.getElementById('slBlush');
+  const slDeRed = document.getElementById('slDeRed');
+
+  const valPink = document.getElementById('valPink');
+  const valDeYellow = document.getElementById('valDeYellow');
+  const valBright = document.getElementById('valBright');
+  const valSmooth = document.getElementById('valSmooth');
+  const valBlush = document.getElementById('valBlush');
+  const valDeRed = document.getElementById('valDeRed');
+
+  let sourceImg = null;
+  let previewSrcCanvas = document.createElement('canvas');
+  let ratioMode = 'orig';
+  let activePreset = 'roseCream';
+  let showOriginal = false;
+
+  // Load saved settings
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (saved) {
+      if (saved.preset) activePreset = saved.preset;
+      if (typeof saved.pink === 'number') slPink.value = saved.pink;
+      if (typeof saved.deYellow === 'number') slDeYellow.value = saved.deYellow;
+      if (typeof saved.bright === 'number') slBright.value = saved.bright;
+      if (typeof saved.smooth === 'number') slSmooth.value = saved.smooth;
+      if (typeof saved.blush === 'number') slBlush.value = saved.blush;
+      if (typeof saved.deRed === 'number') slDeRed.value = saved.deRed;
+      if (saved.ratio) ratioMode = saved.ratio;
+    }
+  } catch (e) {}
+
+  function syncUI() {
+    valPink.textContent = slPink.value;
+    valDeYellow.textContent = slDeYellow.value;
+    valBright.textContent = slBright.value;
+    valSmooth.textContent = slSmooth.value;
+    valBlush.textContent = slBlush.value;
+    valDeRed.textContent = slDeRed.value;
+    document.querySelectorAll('.preset-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.preset === activePreset);
+    });
+    document.querySelectorAll('[data-ratio]').forEach(b => {
+      b.classList.toggle('active', b.dataset.ratio === ratioMode);
+    });
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify({
+        preset: activePreset,
+        pink: Number(slPink.value),
+        deYellow: Number(slDeYellow.value),
+        bright: Number(slBright.value),
+        smooth: Number(slSmooth.value),
+        blush: Number(slBlush.value),
+        deRed: Number(slDeRed.value),
+        ratio: ratioMode
+      }));
+    } catch (e) {}
+  }
+
+  // Fast box blur for skin smoothing (2-pass separable)
+  function fastBlurRGB(data, w, h, radius) {
+    const len = w * h * 4;
+    const tmp = new Float32Array(len);
+    const out = new Float32Array(len);
+    const r = Math.max(1, radius | 0);
+    const div = r * 2 + 1;
+
+    // Horizontal
+    for (let y = 0; y < h; y++) {
+      const row = y * w * 4;
+      let sr = 0, sg = 0, sb = 0;
+      for (let i = -r; i <= r; i++) {
+        const x = Math.min(w - 1, Math.max(0, i));
+        const idx = row + x * 4;
+        sr += data[idx]; sg += data[idx + 1]; sb += data[idx + 2];
+      }
+      for (let x = 0; x < w; x++) {
+        const outIdx = row + x * 4;
+        tmp[outIdx] = sr / div;
+        tmp[outIdx + 1] = sg / div;
+        tmp[outIdx + 2] = sb / div;
+        const xPrev = Math.max(0, x - r);
+        const xNext = Math.min(w - 1, x + r + 1);
+        const pIdx = row + xPrev * 4;
+        const nIdx = row + xNext * 4;
+        sr += data[nIdx] - data[pIdx];
+        sg += data[nIdx + 1] - data[pIdx + 1];
+        sb += data[nIdx + 2] - data[pIdx + 2];
+      }
+    }
+
+    // Vertical
+    for (let x = 0; x < w; x++) {
+      let sr = 0, sg = 0, sb = 0;
+      for (let i = -r; i <= r; i++) {
+        const y = Math.min(h - 1, Math.max(0, i));
+        const idx = (y * w + x) * 4;
+        sr += tmp[idx]; sg += tmp[idx + 1]; sb += tmp[idx + 2];
+      }
+      for (let y = 0; y < h; y++) {
+        const outIdx = (y * w + x) * 4;
+        out[outIdx] = sr / div;
+        out[outIdx + 1] = sg / div;
+        out[outIdx + 2] = sb / div;
+        const yPrev = Math.max(0, y - r);
+        const yNext = Math.min(h - 1, y + r + 1);
+        const pIdx = (yPrev * w + x) * 4;
+        const nIdx = (yNext * w + x) * 4;
+        sr += tmp[nIdx] - tmp[pIdx];
+        sg += tmp[nIdx + 1] - tmp[pIdx + 1];
+        sb += tmp[nIdx + 2] - tmp[pIdx + 2];
+      }
+    }
+    return out;
+  }
+
+  function buildToneLUT(gamma) {
+    const lut = new Float32Array(256);
+    const invTanh = 1 / Math.tanh(1.05);
+    for (let i = 0; i < 256; i++) {
+      const y = Math.pow(i / 255, gamma);
+      const s = 0.5 + 0.5 * Math.tanh(2.1 * (y - 0.5)) * invTanh;
+      lut[i] = (y * 0.65 + s * 0.35) * 255;
+    }
+    return lut;
+  }
+
+  function processCanvas(srcCanvas, targetCanvas, isFullRes) {
+    const sw = srcCanvas.width;
+    const sh = srcCanvas.height;
+
+    // Crop geometry
+    let sx = 0, sy = 0, cw = sw, ch = sh;
+    if (ratioMode === '3:4') {
+      const targetRatio = 3 / 4;
+      if (sw / sh > targetRatio) {
+        cw = Math.round(sh * targetRatio);
+        sx = Math.round((sw - cw) / 2);
+      } else {
+        ch = Math.round(sw / targetRatio);
+        sy = Math.round((sh - ch) * 0.38);
+      }
+    } else if (ratioMode === '1:1') {
+      const side = Math.min(sw, sh);
+      cw = side; ch = side;
+      sx = Math.round((sw - cw) / 2);
+      sy = Math.round((sh - ch) * 0.35);
+    }
+
+    targetCanvas.width = cw;
+    targetCanvas.height = ch;
+    const ctx = targetCanvas.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(srcCanvas, sx, sy, cw, ch, 0, 0, cw, ch);
+
+    if (showOriginal && !isFullRes) {
+      return;
+    }
+
+    const imgData = ctx.getImageData(0, 0, cw, ch);
+    const d = imgData.data;
+
+    const pinkAmt = Number(slPink.value) / 100;
+    const deYellowAmt = Number(slDeYellow.value) / 100;
+    const brightAmt = Number(slBright.value) / 100;
+    const smoothAmt = Number(slSmooth.value) / 100;
+    const blushAmt = Number(slBlush.value) / 100;
+    const deRedAmt = Number(slDeRed.value) / 100;
+
+    // Precompute 256-entry LUT (eliminates millions of Math.pow/tanh calls)
+    const gamma = 1.0 - brightAmt * 0.22;
+    const lut = buildToneLUT(gamma);
+    // Warm creamy rose-pink grading (matches LAB L+3, A+3.5, B-3.2 without cold gray/blue cast)
+    const rDelta = pinkAmt * 7.5 + brightAmt * 2.0;
+    const gDelta = pinkAmt * 1.0 - deYellowAmt * 1.2 + brightAmt * 1.5;
+    const bDelta = deYellowAmt * 2.5 - pinkAmt * 1.8;
+
+    const nPixels = cw * ch;
+    const toned = new Uint8ClampedArray(nPixels * 4);
+    for (let y = 0; y < ch; y++) {
+      const ny = (y / ch - 0.50) / 0.24;
+      const ny2 = ny * ny;
+      for (let x = 0; x < cw; x++) {
+        const i = (y * cw + x) * 4;
+        let r = lut[d[i]];
+        let g = lut[d[i + 1]];
+        let b = lut[d[i + 2]];
+
+        const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+        let w = (lum - 35) / 130;
+        if (w < 0) w = 0;
+        else if (w > 1) w = 1;
+
+        r += rDelta * w;
+        g += gDelta * w;
+        b += bDelta * w;
+
+        // Subtle lip & blush tint (strictly lower-mid face so glabella/nose-bridge never get tinted)
+        if (blushAmt > 0.01 && lum > 55 && lum < 235) {
+          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          const yNorm = y / ch;
+          // Lip tint ONLY in lower half (yNorm > 0.52)
+          if (yNorm > 0.52 && cr >= 146 && cr <= 185 && cb >= 85 && cb <= 132 && (r - g) > 16) {
+            const lipW = Math.min(1, (cr - 146) / 20) * blushAmt;
+            r += 9.0 * lipW;
+            g -= 3.8 * lipW;
+            b -= 0.8 * lipW;
+          } else if (yNorm > 0.42 && yNorm < 0.72 && cr >= 132 && cr <= 170 && cb >= 78 && cb <= 126) {
+            // Very soft cheek blush glow only in mid-lower cheek band
+            const nx = (x / cw - 0.50) / 0.26;
+            const nyCheek = (yNorm - 0.56) / 0.14;
+            const dist2 = nx * nx + nyCheek * nyCheek;
+            if (dist2 < 1.6) {
+              const cheekW = Math.exp(-dist2 * 1.4) * blushAmt;
+              r += 5.0 * cheekW;
+              g -= 1.0 * cheekW;
+              b -= 0.6 * cheekW;
+            }
+          }
+        }
+
+        // Targeted redness/flushing reduction AFTER blush: ONLY hit true redness spikes (r - g > 28)
+        // and lift G+B gently so skin stays bright creamy-neutral instead of dull olive
+        if (deRedAmt > 0.01 && lum > 65 && lum < 240) {
+          const rgDiff = r - g;
+          if (rgDiff > 28) {
+            const cbR = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+            const crR = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+            const yNorm = y / ch;
+            const isLip = (yNorm > 0.52 && crR > 152 && lum < 145);
+            if (!isLip && crR >= 140 && cbR >= 76 && cbR <= 132) {
+              const excess = Math.min(35, rgDiff - 28) * deRedAmt;
+              r -= excess * 0.35;
+              g += excess * 0.35;
+              b += excess * 0.28;
+            }
+          }
+        }
+
+        toned[i]     = r;
+        toned[i + 1] = g;
+        toned[i + 2] = b;
+        toned[i + 3] = 255;
+      }
+    }
+
+    // Fast edge-aware skin smoothing using single-pass box blur + simple detail boost
+    if (smoothAmt > 0.01) {
+      const radius = isFullRes ? Math.max(3, Math.round(cw / 260)) : 3;
+      const blurred = fastBlurRGB(toned, cw, ch, radius);
+      const sFactor = smoothAmt * 0.58;
+
+      for (let y = 0; y < ch; y++) {
+        const yNext = y < ch - 1 ? y + 1 : y;
+        for (let x = 0; x < cw; x++) {
+          const i = (y * cw + x) * 4;
+          const r = toned[i], g = toned[i + 1], b = toned[i + 2];
+
+          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          if (cr >= 131 && cr <= 176 && cb >= 76 && cb <= 129) {
+            const xNext = x < cw - 1 ? x + 1 : x;
+            const iR = (y * cw + xNext) * 4;
+            const iD = (yNext * cw + x) * 4;
+            const lum0 = 0.3 * r + 0.59 * g + 0.11 * b;
+            const lumR = 0.3 * toned[iR] + 0.59 * toned[iR + 1] + 0.11 * toned[iR + 2];
+            const lumD = 0.3 * toned[iD] + 0.59 * toned[iD + 1] + 0.11 * toned[iD + 2];
+            let edge = (Math.abs(lum0 - lumR) + Math.abs(lum0 - lumD)) / 24;
+            if (edge > 1) edge = 1;
+
+            const blend = (1 - edge) * sFactor;
+            const invBlend = 1 - blend;
+            d[i]     = r * invBlend + blurred[i] * blend;
+            d[i + 1] = g * invBlend + blurred[i + 1] * blend;
+            d[i + 2] = b * invBlend + blurred[i + 2] * blend;
+          } else {
+            d[i] = r; d[i + 1] = g; d[i + 2] = b;
+          }
+        }
+      }
+    } else {
+      d.set(toned);
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function renderPreview() {
+    if (!sourceImg) return;
+    compareBadge.textContent = showOriginal ? '원본' : '보정 후';
+    processCanvas(previewSrcCanvas, previewCanvas, false);
+  }
+
+  function loadImageFile(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      sourceImg = img;
+      // Build scaled preview canvas (max 720px) for instant slider feedback
+      const maxDim = 720;
+      let pw = img.naturalWidth, ph = img.naturalHeight;
+      if (Math.max(pw, ph) > maxDim) {
+        const s = maxDim / Math.max(pw, ph);
+        pw = Math.round(pw * s);
+        ph = Math.round(ph * s);
+      }
+      previewSrcCanvas.width = pw;
+      previewSrcCanvas.height = ph;
+      previewSrcCanvas.getContext('2d').drawImage(img, 0, 0, pw, ph);
+
+      dropZone.classList.add('has-image');
+      emptyState.style.display = 'none';
+      stageBar.classList.add('visible');
+      saveBtn.disabled = false;
+      topSaveBtn.disabled = false;
+      statusMsg.textContent = `원본 해상도 ${img.naturalWidth} × ${img.naturalHeight}`;
+      renderPreview();
+      URL.revokeObjectURL(url);
+    };
+    img.src = url;
+  }
+
+  pickBtn.addEventListener('click', () => fileInput.click());
+  dropZone.addEventListener('click', () => {
+    if (!sourceImg) fileInput.click();
+  });
+  fileInput.addEventListener('change', (e) => {
+    if (e.target.files && e.target.files[0]) {
+      loadImageFile(e.target.files[0]);
+      fileInput.value = '';
+    }
+  });
+
+  document.querySelectorAll('.preset-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activePreset = btn.dataset.preset;
+      const p = PRESETS[activePreset];
+      slPink.value = p.pink;
+      slDeYellow.value = p.deYellow;
+      slBright.value = p.bright;
+      slSmooth.value = p.smooth;
+      slBlush.value = p.blush;
+      slDeRed.value = p.deRed;
+      syncUI();
+      saveSettings();
+      renderPreview();
+    });
+  });
+
+  [slPink, slDeYellow, slBright, slSmooth, slBlush, slDeRed].forEach(sl => {
+    sl.addEventListener('input', () => {
+      activePreset = '';
+      syncUI();
+      saveSettings();
+      renderPreview();
+    });
+  });
+
+  document.querySelectorAll('[data-ratio]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      ratioMode = btn.dataset.ratio;
+      syncUI();
+      saveSettings();
+      renderPreview();
+    });
+  });
+
+  const setOrig = (v) => {
+    if (!sourceImg) return;
+    showOriginal = v;
+    renderPreview();
+  };
+  compareBtn.addEventListener('pointerdown', () => setOrig(true));
+  compareBtn.addEventListener('pointerup', () => setOrig(false));
+  compareBtn.addEventListener('pointerleave', () => setOrig(false));
+  compareBtn.addEventListener('pointercancel', () => setOrig(false));
+
+  resetBtn.addEventListener('click', () => {
+    activePreset = 'roseCream';
+    const p = PRESETS.roseCream;
+    slPink.value = p.pink;
+    slDeYellow.value = p.deYellow;
+    slBright.value = p.bright;
+    slSmooth.value = p.smooth;
+    slBlush.value = p.blush;
+    slDeRed.value = p.deRed;
+    ratioMode = 'orig';
+    syncUI();
+    saveSettings();
+    renderPreview();
+  });
+
+  function dataURLtoBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mime = parts[0].match(/:(.*?);/)[1];
+    const bin = atob(parts[1]);
+    const len = bin.length;
+    const u8 = new Uint8Array(len);
+    for (let i = 0; i < len; i++) u8[i] = bin.charCodeAt(i);
+    return new Blob([u8], { type: mime });
+  }
+
+  function handleSave() {
+    if (!sourceImg) return;
+    try {
+      const fullSrc = document.createElement('canvas');
+      const maxExport = 2048;
+      let fw = sourceImg.naturalWidth, fh = sourceImg.naturalHeight;
+      if (Math.max(fw, fh) > maxExport) {
+        const sc = maxExport / Math.max(fw, fh);
+        fw = Math.round(fw * sc);
+        fh = Math.round(fh * sc);
+      }
+      fullSrc.width = fw;
+      fullSrc.height = fh;
+      fullSrc.getContext('2d').drawImage(sourceImg, 0, 0, fw, fh);
+
+      const fullOut = document.createElement('canvas');
+      const wasOrig = showOriginal;
+      showOriginal = false;
+      processCanvas(fullSrc, fullOut, true);
+      showOriginal = wasOrig;
+
+      const dataUrl = fullOut.toDataURL('image/jpeg', 0.96);
+      const blob = dataURLtoBlob(dataUrl);
+      if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+      lastBlobUrl = URL.createObjectURL(blob);
+
+      const filename = `minnot_pinkcream_${Date.now()}.jpg`;
+      directSaveLink.href = lastBlobUrl;
+      directSaveLink.download = filename;
+      resultImg.src = dataUrl;
+      saveModal.style.display = 'flex';
+
+      const a = document.createElement('a');
+      a.href = lastBlobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      statusMsg.textContent = '보정 완료! 저장 창이 열리지 않으면 팝업 이미지를 길게 눌러 저장해 주세요.';
+    } catch (err) {
+      statusMsg.textContent = '저장 중 오류가 났어요: ' + (err && err.message ? err.message : '알 수 없음');
+    }
+  }
+
+  saveBtn.addEventListener('click', handleSave);
+  topSaveBtn.addEventListener('click', handleSave);
+  closeModalBtn.addEventListener('click', () => { saveModal.style.display = 'none'; });
+  saveModal.addEventListener('click', (e) => { if (e.target === saveModal) saveModal.style.display = 'none'; });
+
+  syncUI();
+})();
+</script>
+</body>
+</html>
