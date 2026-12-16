@@ -280,8 +280,23 @@
   var text = FALLBACK;
   var hasText = false;
   try {
-    var raw = new URLSearchParams(window.location.search).get('t');
-    if (raw && raw.trim()) { text = raw.trim(); hasText = true; }
+    var params = new URLSearchParams(window.location.search);
+    var b = params.get('b');
+    if (b && b.trim()) {
+      try {
+        var b64 = b.trim().replace(/-/g, '+').replace(/_/g, '/').replace(/\s+/g, '');
+        while (b64.length % 4) { b64 += '='; }
+        var bin = atob(b64);
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) { bytes[i] = bin.charCodeAt(i); }
+        var decoded = new TextDecoder('utf-8', { fatal: true }).decode(bytes).trim();
+        if (decoded) { text = decoded; hasText = true; }
+      } catch (e) {}
+    }
+    if (!hasText) {
+      var raw = params.get('t');
+      if (raw && raw.trim()) { text = raw.trim(); hasText = true; }
+    }
   } catch (e) {}
   reviewEl.textContent = text;
   if (!hasText) fallbackNote.hidden = false;
