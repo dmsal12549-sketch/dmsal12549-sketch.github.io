@@ -494,7 +494,7 @@
     velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
     velvetRose:  { pink: 72, deYellow: 55, bright: 54, smooth: 25, blush: 65, deRed: 45 },
     milkyWay:    { pink: 60, deYellow: 40, bright: 56, smooth: 35, blush: 58, deRed: 40 },
-    milkyRose:   { pink: 55, deYellow: 25, bright: 55, smooth: 28, blush: 52, deRed: 35 }
+    milkyRose:   { pink: 55, deYellow: 55, bright: 56, smooth: 26, blush: 52, deRed: 35 }
   };
 
   const LS_KEY = 'minnot_photo_tone_settings_v1';
@@ -706,9 +706,9 @@
       let pLut = new Uint8ClampedArray(256);
       let rd = 0, gd = 0, bd = 0, sm = 0.36, shv = 0.35;
       if (pName === 'milkyRose') {
-        // 스노우 밀크웨이 실측 커브(IMG_8859): 섀도우 깊이감 + 미드톤 리프트 + 하이라이트 234 롤오프
-        const xp = [0.0, 0.12, 0.30, 0.55, 0.78, 1.0];
-        const fp = [0.0, 0.035, 0.28, 0.65, 0.86, 0.915];
+        // 맑은 밀크웨이 커브(노란기 제거 + B 보정 + 부드러운 섀도우)
+        const xp = [0.0, 0.12, 0.32, 0.55, 0.78, 1.0];
+        const fp = [0.0, 0.085, 0.34, 0.64, 0.85, 0.93];
         for (let v = 0; v < 256; v++) {
           const x = v / 255;
           let y = fp[5];
@@ -722,7 +722,7 @@
           const n = Math.pow(y, 1.02 - brightAmt * 0.04) * 255;
           pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
         }
-        rd = 3.5 + pinkAmt * 8.0; gd = -1.5 + pinkAmt * 1.5; bd = -3.5; sm = 0.25; shv = 0.55;
+        rd = 2.0 + pinkAmt * 5.0; gd = -2.0; bd = 1.5 + deYellowAmt * 2.5; sm = 0.25; shv = 0.52;
       } else if (pName === 'velvetRose') {
         const gamma = 1.04 - brightAmt * 0.14;
         for (let v = 0; v < 256; v++) {
