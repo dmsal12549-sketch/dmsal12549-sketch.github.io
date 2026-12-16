@@ -606,7 +606,7 @@
     let showOriginal = false;
     let rafPending = false;
     let activeModalBlobUrl = null;
-    let currentPreset = 'roseCream';
+    let activePresets = ['roseCream'];
     let skinBrightBoost = false;
     let photoItems = [];
     let activePhotoIdx = 0;
@@ -660,76 +660,63 @@
       const blushAmt = Number(slBlush.value) / 100;
       const deRedAmt = Number(slDeRed.value) / 100;
 
-      const isPeach = (currentPreset === 'velvetPeach');
-      const isRose = (currentPreset === 'velvetRose');
-      const isMilky = (currentPreset === 'milkyWay');
-      const isMilkyRose = (currentPreset === 'milkyRose');
-      let lut, rDelta, gDelta, bDelta;
-      if (isMilkyRose) {
-        const gamma = 1.03 - brightAmt * 0.13;
-        lut = new Uint8ClampedArray(256);
-        for (let v = 0; v < 256; v++) {
-          let n = v / 255;
-          if (n > 0.77) n = 0.77 + (n - 0.77) * 0.72;
-          n = Math.pow(n, gamma);
-          n = (n - 0.018) / 0.982 * 255;
-          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+      const list = activePresets.length ? activePresets : ['roseCream'];
+      const lutSum = new Float32Array(256);
+      let rDelta = 0, gDelta = 0, bDelta = 0, sMulSum = 0, shSum = 0;
+
+      list.forEach(pName => {
+        let pLut = new Uint8ClampedArray(256);
+        let rd = 0, gd = 0, bd = 0, sm = 0.32, shv = 0.35;
+        if (pName === 'milkyRose') {
+          const gamma = 1.03 - brightAmt * 0.13;
+          for (let v = 0; v < 256; v++) {
+            let n = v / 255;
+            if (n > 0.77) n = 0.77 + (n - 0.77) * 0.72;
+            n = (Math.pow(n, gamma) - 0.018) / 0.982 * 255;
+            pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+          }
+          rd = pinkAmt * 14.5; gd = pinkAmt * 3.8; bd = pinkAmt * 0.8; sm = 0.24; shv = 0.62;
+        } else if (pName === 'velvetRose') {
+          const gamma = 1.04 - brightAmt * 0.14;
+          for (let v = 0; v < 256; v++) {
+            let n = v / 255;
+            if (n > 0.75) n = 0.75 + (n - 0.75) * 0.72;
+            n = (Math.pow(n, gamma) - 0.025) / 0.975 * 255;
+            pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+          }
+          rd = pinkAmt * 12.5; gd = pinkAmt * 2.1; bd = pinkAmt * 3.8; sm = 0.24; shv = 0.65;
+        } else if (pName === 'velvetPeach') {
+          const gamma = 1 - brightAmt * 0.17;
+          const lift = 6 + brightAmt * 14;
+          const scaleOut = 255 - lift;
+          for (let v = 0; v < 256; v++) {
+            const n = (v / 255) ** gamma * scaleOut + lift;
+            pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+          }
+          rd = pinkAmt * 13.0; gd = pinkAmt * 2.2; bd = pinkAmt * 5.2; sm = 0.24; shv = 0.55;
+        } else {
+          const brightShift = brightAmt * 18;
+          const contrast = 1 + (0.04 + brightAmt * 0.06);
+          const gamma = 1 - brightAmt * 0.14;
+          for (let v = 0; v < 256; v++) {
+            let n = (v / 255) ** gamma * 255 + brightShift;
+            n = (n - 128) * contrast + 128;
+            pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+          }
+          rd = pinkAmt * 7.5 - deYellowAmt * 2.0;
+          gd = deYellowAmt * 1.5 - pinkAmt * 3.0;
+          bd = deYellowAmt * 8.0 + pinkAmt * 3.5;
         }
-        rDelta = pinkAmt * 14.5;
-        gDelta = pinkAmt * 3.8;
-        bDelta = pinkAmt * 0.8;
-      } else if (isMilky) {
-        const gamma = 1.0 - brightAmt * 0.12;
-        lut = new Uint8ClampedArray(256);
-        for (let v = 0; v < 256; v++) {
-          let n = v / 255;
-          if (n > 0.78) n = 0.78 + (n - 0.78) * 0.70;
-          n = Math.pow(n, gamma) * 250 + 5;
-          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
-        }
-        rDelta = pinkAmt * 14.0;
-        gDelta = pinkAmt * 2.5;
-        bDelta = pinkAmt * 0.5;
-      } else if (isRose) {
-        const gamma = 1.04 - brightAmt * 0.14;
-        lut = new Uint8ClampedArray(256);
-        for (let v = 0; v < 256; v++) {
-          let n = v / 255;
-          if (n > 0.75) n = 0.75 + (n - 0.75) * 0.72;
-          n = Math.pow(n, gamma);
-          n = (n - 0.025) / 0.975;
-          n = n * 255;
-          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
-        }
-        rDelta = pinkAmt * 12.5;
-        gDelta = pinkAmt * 2.1;
-        bDelta = pinkAmt * 3.8;
-      } else if (isPeach) {
-        const gamma = 1 - brightAmt * 0.17;
-        const lift = 6 + brightAmt * 14;
-        const scaleOut = 255 - lift;
-        lut = new Uint8ClampedArray(256);
-        for (let v = 0; v < 256; v++) {
-          const n = (v / 255) ** gamma * scaleOut + lift;
-          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
-        }
-        rDelta = pinkAmt * 13.0;
-        gDelta = pinkAmt * 2.2;
-        bDelta = pinkAmt * 5.2;
-      } else {
-        const brightShift = brightAmt * 18;
-        const contrast = 1 + (0.04 + brightAmt * 0.06);
-        const gamma = 1 - brightAmt * 0.14;
-        lut = new Uint8ClampedArray(256);
-        for (let v = 0; v < 256; v++) {
-          let n = (v / 255) ** gamma * 255 + brightShift;
-          n = (n - 128) * contrast + 128;
-          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
-        }
-        rDelta = pinkAmt * 7.5 - deYellowAmt * 2.0;
-        gDelta = deYellowAmt * 1.5 - pinkAmt * 3.0;
-        bDelta = deYellowAmt * 8.0 + pinkAmt * 3.5;
-      }
+        for (let v = 0; v < 256; v++) lutSum[v] += pLut[v];
+        rDelta += rd; gDelta += gd; bDelta += bd; sMulSum += sm; shSum += shv;
+      });
+
+      const cnt = list.length;
+      const lut = new Uint8ClampedArray(256);
+      for (let v = 0; v < 256; v++) lut[v] = (lutSum[v] / cnt + 0.5) | 0;
+      rDelta /= cnt; gDelta /= cnt; bDelta /= cnt;
+      const avgSm = sMulSum / cnt;
+      const avgSh = shSum / cnt;
 
       const nPixels = cw * ch;
       const toned = new Uint8ClampedArray(nPixels * 4);
@@ -746,7 +733,7 @@
           if (w < 0) w = 0;
           else if (w > 1) w = 1;
 
-          if (currentPreset === 'menClean' || (pinkAmt <= 0.05 && blushAmt <= 0.02)) {
+          if (list.includes('menClean') || (pinkAmt <= 0.05 && blushAmt <= 0.02)) {
             const desat = (0.14 + deRedAmt * 0.22) * w;
             r += (lum - r) * desat + 1.5 * w;
             g += (lum - g) * desat + 1.5 * w;
@@ -862,7 +849,7 @@
           }
         }
 
-        const maxBlend = (isPeach || isRose || isMilky || isMilkyRose) ? (smoothAmt * 0.24) : (smoothAmt * 0.32);
+        const maxBlend = smoothAmt * avgSm;
         for (let y = 0; y < ch; y++) {
           const rOff = y * rowStride;
           const rUp = (y > 0 ? y - 1 : 0) * rowStride;
@@ -898,7 +885,7 @@
               }
             }
 
-            const sh = isRose ? 0.65 : (isMilkyRose ? 0.62 : ((isPeach || isMilky) ? 0.52 : 0.35));
+            const sh = avgSh;
             r += (toned[i] * 4 - toned[iL] - toned[iR] - toned[iU] - toned[iD]) * sh * 0.25;
             g += (toned[i + 1] * 4 - toned[iL + 1] - toned[iR + 1] - toned[iU + 1] - toned[iD + 1]) * sh * 0.25;
             b += (toned[i + 2] * 4 - toned[iL + 2] - toned[iR + 2] - toned[iU + 2] - toned[iD + 2]) * sh * 0.25;
@@ -1385,23 +1372,37 @@
       });
     });
 
-    function applyPreset(name) {
+    function applyPreset(name, toggleMode) {
       const p = PRESETS[name];
       if (!p) return;
-      currentPreset = name;
-      document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
-      slPink.value = p.pink;
-      slDeYellow.value = p.deYellow;
-      slBright.value = p.bright;
-      slSmooth.value = p.smooth;
-      slBlush.value = p.blush;
-      slDeRed.value = p.deRed;
+      if (toggleMode) {
+        const idx = activePresets.indexOf(name);
+        if (idx >= 0) {
+          if (activePresets.length > 1) activePresets.splice(idx, 1);
+        } else {
+          activePresets.push(name);
+        }
+      } else {
+        activePresets = [name];
+      }
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', activePresets.includes(b.dataset.preset)));
+      const keys = ['pink', 'deYellow', 'bright', 'smooth', 'blush', 'deRed'];
+      const avg = {};
+      keys.forEach(k => {
+        avg[k] = Math.round(activePresets.reduce((s, pn) => s + PRESETS[pn][k], 0) / activePresets.length);
+      });
+      slPink.value = avg.pink;
+      slDeYellow.value = avg.deYellow;
+      slBright.value = avg.bright;
+      slSmooth.value = avg.smooth;
+      slBlush.value = avg.blush;
+      slDeRed.value = avg.deRed;
       syncSliderUI();
       renderPreview();
     }
 
     document.querySelectorAll('[data-preset]').forEach(btn => {
-      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset, true));
     });
 
     [slPink, slDeYellow, slBright, slSmooth, slBlush, slDeRed].forEach(sl => {

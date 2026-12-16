@@ -537,7 +537,7 @@
   let activePhotoIdx = 0;
   let multiBlobUrls = [];
   let ratioMode = 'orig';
-  let activePreset = 'roseCream';
+  let activePresets = ['roseCream'];
   let showOriginal = false;
   let skinBrightBoost = false;
 
@@ -545,7 +545,9 @@
   try {
     const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
     if (saved) {
-      if (saved.preset) activePreset = saved.preset;
+      if (Array.isArray(saved.presets) && saved.presets.length) activePresets = saved.presets.filter(p => PRESETS[p]);
+      else if (saved.preset && PRESETS[saved.preset]) activePresets = [saved.preset];
+      if (!activePresets.length) activePresets = ['roseCream'];
       if (typeof saved.pink === 'number') slPink.value = saved.pink;
       if (typeof saved.deYellow === 'number') slDeYellow.value = saved.deYellow;
       if (typeof saved.bright === 'number') slBright.value = saved.bright;
@@ -564,7 +566,7 @@
     valBlush.textContent = slBlush.value;
     valDeRed.textContent = slDeRed.value;
     document.querySelectorAll('.preset-btn').forEach(b => {
-      b.classList.toggle('active', b.dataset.preset === activePreset);
+      b.classList.toggle('active', activePresets.includes(b.dataset.preset));
     });
     document.querySelectorAll('[data-ratio]').forEach(b => {
       b.classList.toggle('active', b.dataset.ratio === ratioMode);
@@ -574,7 +576,7 @@
   function saveSettings() {
     try {
       localStorage.setItem(LS_KEY, JSON.stringify({
-        preset: activePreset,
+        presets: activePresets,
         pink: Number(slPink.value),
         deYellow: Number(slDeYellow.value),
         bright: Number(slBright.value),
@@ -696,74 +698,58 @@
     const blushAmt = Number(slBlush.value) / 100;
     const deRedAmt = Number(slDeRed.value) / 100;
 
-    const isPeach = (activePreset === 'velvetPeach');
-    const isRose = (activePreset === 'velvetRose');
-    const isMilky = (activePreset === 'milkyWay');
-    const isMilkyRose = (activePreset === 'milkyRose');
-    let lut, rDelta, gDelta, bDelta;
-    if (isMilkyRose) {
-      // 뿌연 느낌 0(블랙 깊이감 유지) + 밀크웨이 따뜻한 크림-피치 색감 강화
-      const gamma = 1.03 - brightAmt * 0.13;
-      lut = new Uint8ClampedArray(256);
-      for (let v = 0; v < 256; v++) {
-        let n = v / 255;
-        if (n > 0.77) n = 0.77 + (n - 0.77) * 0.72;
-        n = Math.pow(n, gamma);
-        n = (n - 0.018) / 0.982 * 255;
-        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+    const list = activePresets.length ? activePresets : ['roseCream'];
+    const lutSum = new Float32Array(256);
+    let rDelta = 0, gDelta = 0, bDelta = 0, sMulSum = 0, shSum = 0;
+
+    list.forEach(pName => {
+      let pLut = new Uint8ClampedArray(256);
+      let rd = 0, gd = 0, bd = 0, sm = 0.36, shv = 0.35;
+      if (pName === 'milkyRose') {
+        const gamma = 1.03 - brightAmt * 0.13;
+        for (let v = 0; v < 256; v++) {
+          let n = v / 255;
+          if (n > 0.77) n = 0.77 + (n - 0.77) * 0.72;
+          n = (Math.pow(n, gamma) - 0.018) / 0.982 * 255;
+          pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+        }
+        rd = pinkAmt * 14.5; gd = pinkAmt * 3.8; bd = pinkAmt * 0.8; sm = 0.24; shv = 0.62;
+      } else if (pName === 'velvetRose') {
+        const gamma = 1.04 - brightAmt * 0.14;
+        for (let v = 0; v < 256; v++) {
+          let n = v / 255;
+          if (n > 0.75) n = 0.75 + (n - 0.75) * 0.72;
+          n = (Math.pow(n, gamma) - 0.025) / 0.975 * 255;
+          pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+        }
+        rd = pinkAmt * 12.5; gd = pinkAmt * 2.1; bd = pinkAmt * 3.8; sm = 0.24; shv = 0.65;
+      } else if (pName === 'velvetPeach') {
+        const gamma = 1.0 - brightAmt * 0.17;
+        const lift = 6 + brightAmt * 14;
+        const scaleOut = 255 - lift;
+        for (let v = 0; v < 256; v++) {
+          const n = Math.pow(v / 255, gamma) * scaleOut + lift;
+          pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+        }
+        rd = pinkAmt * 13.0; gd = pinkAmt * 2.2; bd = pinkAmt * 5.2; sm = 0.24; shv = 0.55;
+      } else {
+        const gamma = 1.0 - brightAmt * 0.22;
+        pLut = buildToneLUT(gamma);
+        rd = pinkAmt * 7.5 + brightAmt * 2.0;
+        gd = pinkAmt * 1.0 - deYellowAmt * 1.2 + brightAmt * 1.5;
+        bd = deYellowAmt * 2.5 - pinkAmt * 1.8;
       }
-      rDelta = pinkAmt * 14.5;
-      gDelta = pinkAmt * 3.8;
-      bDelta = pinkAmt * 0.8;
-    } else if (isMilky) {
-      // 스노우 Milky way 톤: 따뜻한 우유 크림-피치 + 다크초코 섀도우 + 부드러운 하이라이트
-      const gamma = 1.0 - brightAmt * 0.12;
-      lut = new Uint8ClampedArray(256);
-      for (let v = 0; v < 256; v++) {
-        let n = v / 255;
-        if (n > 0.78) n = 0.78 + (n - 0.78) * 0.70;
-        n = Math.pow(n, gamma) * 250 + 5;
-        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
-      }
-      rDelta = pinkAmt * 14.0;
-      gDelta = pinkAmt * 2.5;
-      bDelta = pinkAmt * 0.5;
-    } else if (isRose) {
-      // 뿌연 섀도우 리프트 제거 + 블랙 깊이감 + 하이라이트 롤오프 + 맑은 로즈 톤
-      const gamma = 1.04 - brightAmt * 0.14;
-      lut = new Uint8ClampedArray(256);
-      for (let v = 0; v < 256; v++) {
-        let n = v / 255;
-        if (n > 0.75) n = 0.75 + (n - 0.75) * 0.72;
-        n = Math.pow(n, gamma);
-        n = (n - 0.025) / 0.975;
-        n = n * 255;
-        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
-      }
-      rDelta = pinkAmt * 12.5;
-      gDelta = pinkAmt * 2.1;
-      bDelta = pinkAmt * 3.8;
-    } else if (isPeach) {
-      const gamma = 1.0 - brightAmt * 0.17;
-      const lift = 6 + brightAmt * 14;
-      const scaleOut = 255 - lift;
-      lut = new Uint8ClampedArray(256);
-      for (let v = 0; v < 256; v++) {
-        const n = Math.pow(v / 255, gamma) * scaleOut + lift;
-        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
-      }
-      rDelta = pinkAmt * 13.0;
-      gDelta = pinkAmt * 2.2;
-      bDelta = pinkAmt * 5.2;
-    } else {
-      // Precompute 256-entry LUT (eliminates millions of Math.pow/tanh calls)
-      const gamma = 1.0 - brightAmt * 0.22;
-      lut = buildToneLUT(gamma);
-      // Warm creamy rose-pink grading (matches LAB L+3, A+3.5, B-3.2 without cold gray/blue cast)
-      rDelta = pinkAmt * 7.5 + brightAmt * 2.0;
-      gDelta = pinkAmt * 1.0 - deYellowAmt * 1.2 + brightAmt * 1.5;
-      bDelta = deYellowAmt * 2.5 - pinkAmt * 1.8;
-    }
+      for (let v = 0; v < 256; v++) lutSum[v] += pLut[v];
+      rDelta += rd; gDelta += gd; bDelta += bd; sMulSum += sm; shSum += shv;
+    });
+
+    const cnt = list.length;
+    const lut = new Uint8ClampedArray(256);
+    for (let v = 0; v < 256; v++) lut[v] = (lutSum[v] / cnt + 0.5) | 0;
+    rDelta /= cnt; gDelta /= cnt; bDelta /= cnt;
+    const avgSm = sMulSum / cnt;
+    const avgSh = shSum / cnt;
+    const isPeach = list.some(p => p === 'velvetPeach' || p === 'velvetRose' || p === 'milkyRose');
 
     const nPixels = cw * ch;
     const toned = new Uint8ClampedArray(nPixels * 4);
@@ -858,7 +844,7 @@
     if (smoothAmt > 0.01) {
       const radius = isPeach ? (isFullRes ? Math.max(2, Math.round(cw / 360)) : 2) : (isFullRes ? Math.max(3, Math.round(cw / 260)) : 3);
       const blurred = fastBlurRGB(toned, cw, ch, radius);
-      const sFactor = (isPeach || isRose || isMilky || isMilkyRose) ? (smoothAmt * 0.24) : (smoothAmt * 0.36);
+      const sFactor = smoothAmt * avgSm;
 
       for (let y = 0; y < ch; y++) {
         const yNext = y < ch - 1 ? y + 1 : y;
@@ -890,7 +876,7 @@
 
           const iL = (y * cw + xPrev) * 4;
           const iU = (yPrev * cw + x) * 4;
-          const sh = isRose ? 0.65 : (isMilkyRose ? 0.62 : ((isPeach || isMilky) ? 0.52 : 0.35));
+          const sh = avgSh;
           r += (toned[i] * 4 - toned[iL] - toned[iR] - toned[iU] - toned[iD]) * sh * 0.25;
           g += (toned[i + 1] * 4 - toned[iL + 1] - toned[iR + 1] - toned[iU + 1] - toned[iD + 1]) * sh * 0.25;
           b += (toned[i + 2] * 4 - toned[iL + 2] - toned[iR + 2] - toned[iU + 2] - toned[iD + 2]) * sh * 0.25;
@@ -1054,14 +1040,25 @@
 
   document.querySelectorAll('.preset-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      activePreset = btn.dataset.preset;
-      const p = PRESETS[activePreset];
-      slPink.value = p.pink;
-      slDeYellow.value = p.deYellow;
-      slBright.value = p.bright;
-      slSmooth.value = p.smooth;
-      slBlush.value = p.blush;
-      slDeRed.value = p.deRed;
+      const name = btn.dataset.preset;
+      if (!PRESETS[name]) return;
+      const idx = activePresets.indexOf(name);
+      if (idx >= 0) {
+        if (activePresets.length > 1) activePresets.splice(idx, 1);
+      } else {
+        activePresets.push(name);
+      }
+      const keys = ['pink', 'deYellow', 'bright', 'smooth', 'blush', 'deRed'];
+      const avg = {};
+      keys.forEach(k => {
+        avg[k] = Math.round(activePresets.reduce((s, p) => s + PRESETS[p][k], 0) / activePresets.length);
+      });
+      slPink.value = avg.pink;
+      slDeYellow.value = avg.deYellow;
+      slBright.value = avg.bright;
+      slSmooth.value = avg.smooth;
+      slBlush.value = avg.blush;
+      slDeRed.value = avg.deRed;
       syncUI();
       saveSettings();
       renderPreview();
@@ -1070,7 +1067,6 @@
 
   [slPink, slDeYellow, slBright, slSmooth, slBlush, slDeRed].forEach(sl => {
     sl.addEventListener('input', () => {
-      activePreset = '';
       syncUI();
       saveSettings();
       renderPreview();
@@ -1113,7 +1109,7 @@
   compareBtn.addEventListener('pointercancel', () => setOrig(false));
 
   resetBtn.addEventListener('click', () => {
-    activePreset = 'roseCream';
+    activePresets = ['roseCream'];
     const p = PRESETS.roseCream;
     slPink.value = p.pink;
     slDeYellow.value = p.deYellow;
