@@ -301,6 +301,7 @@
     font-variant-numeric: tabular-nums;
   }
   input[type="range"] {
+    touch-action: none;
     width: 100%;
     accent-color: var(--accent);
     height: 6px;
@@ -421,9 +422,9 @@
             <span class="swatch" style="background: linear-gradient(135deg, #F8D3DC, #FDF5F7);"></span>
             <span>도자기 로즈</span>
           </button>
-          <button class="preset-btn" data-preset="milkyWay" type="button" style="grid-column: span 3;">
-            <span class="swatch" style="background: linear-gradient(135deg, #E8CBBF, #FBF6F0);"></span>
-            <span>✨ 밀크웨이 (스노우 톤)</span>
+          <button class="preset-btn" data-preset="milkyRose" type="button" style="grid-column: span 3;">
+            <span class="swatch" style="background: linear-gradient(135deg, #F0CFCB, #FCF4F3);"></span>
+            <span>✨ 밀크 로즈 (로즈+밀크)</span>
           </button>
         </div>
       </div>
@@ -492,7 +493,8 @@
     menClean:    { pink: 0, deYellow: 60, bright: 55, smooth: 55, blush: 0, deRed: 55 },
     velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
     velvetRose:  { pink: 72, deYellow: 55, bright: 54, smooth: 25, blush: 65, deRed: 45 },
-    milkyWay:    { pink: 60, deYellow: 40, bright: 56, smooth: 35, blush: 58, deRed: 40 }
+    milkyWay:    { pink: 60, deYellow: 40, bright: 56, smooth: 35, blush: 58, deRed: 40 },
+    milkyRose:   { pink: 66, deYellow: 48, bright: 55, smooth: 30, blush: 62, deRed: 42 }
   };
 
   const LS_KEY = 'minnot_photo_tone_settings_v1';
@@ -652,7 +654,7 @@
     return lut;
   }
 
-  function processCanvas(srcCanvas, targetCanvas, isFullRes) {
+  function processCanvas(srcCanvas, targetCanvas, isFullRes, skipStrength) {
     const sw = srcCanvas.width;
     const sh = srcCanvas.height;
 
@@ -697,8 +699,23 @@
     const isPeach = (activePreset === 'velvetPeach');
     const isRose = (activePreset === 'velvetRose');
     const isMilky = (activePreset === 'milkyWay');
+    const isMilkyRose = (activePreset === 'milkyRose');
     let lut, rDelta, gDelta, bDelta;
-    if (isMilky) {
+    if (isMilkyRose) {
+      // 도자기 로즈 + 밀크웨이 50:50 조합
+      const gamma = 1.02 - brightAmt * 0.13;
+      lut = new Uint8ClampedArray(256);
+      for (let v = 0; v < 256; v++) {
+        let n = v / 255;
+        if (n > 0.76) n = 0.76 + (n - 0.76) * 0.71;
+        n = Math.pow(n, gamma);
+        n = (n - 0.012) / 0.988 * 255;
+        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+      }
+      rDelta = pinkAmt * 13.2;
+      gDelta = pinkAmt * 2.3;
+      bDelta = pinkAmt * 2.2;
+    } else if (isMilky) {
       // 스노우 Milky way 톤: 따뜻한 우유 크림-피치 + 다크초코 섀도우 + 부드러운 하이라이트
       const gamma = 1.0 - brightAmt * 0.12;
       lut = new Uint8ClampedArray(256);
@@ -841,7 +858,7 @@
     if (smoothAmt > 0.01) {
       const radius = isPeach ? (isFullRes ? Math.max(2, Math.round(cw / 360)) : 2) : (isFullRes ? Math.max(3, Math.round(cw / 260)) : 3);
       const blurred = fastBlurRGB(toned, cw, ch, radius);
-      const sFactor = (isPeach || isRose || isMilky) ? (smoothAmt * 0.25) : (smoothAmt * 0.36);
+      const sFactor = (isPeach || isRose || isMilky || isMilkyRose) ? (smoothAmt * 0.24) : (smoothAmt * 0.36);
 
       for (let y = 0; y < ch; y++) {
         const yNext = y < ch - 1 ? y + 1 : y;
@@ -873,7 +890,7 @@
 
           const iL = (y * cw + xPrev) * 4;
           const iU = (yPrev * cw + x) * 4;
-          const sh = isRose ? 0.65 : ((isPeach || isMilky) ? 0.52 : 0.35);
+          const sh = isRose ? 0.65 : (isMilkyRose ? 0.58 : ((isPeach || isMilky) ? 0.52 : 0.35));
           r += (toned[i] * 4 - toned[iL] - toned[iR] - toned[iU] - toned[iD]) * sh * 0.25;
           g += (toned[i + 1] * 4 - toned[iL + 1] - toned[iR + 1] - toned[iU + 1] - toned[iD + 1]) * sh * 0.25;
           b += (toned[i + 2] * 4 - toned[iL + 2] - toned[iR + 2] - toned[iU + 2] - toned[iD + 2]) * sh * 0.25;
@@ -887,24 +904,72 @@
       d.set(toned);
     }
 
-    const slStEl = document.getElementById('slStrength');
-    const strength = slStEl ? (Number(slStEl.value) / 100) : 1;
-    if (strength < 1) {
-      const inv = 1 - strength;
-      for (let i = 0; i < d.length; i += 4) {
-        d[i]     = (origCopy[i]     * inv + d[i]     * strength + 0.5) | 0;
-        d[i + 1] = (origCopy[i + 1] * inv + d[i + 1] * strength + 0.5) | 0;
-        d[i + 2] = (origCopy[i + 2] * inv + d[i + 2] * strength + 0.5) | 0;
+    if (!skipStrength) {
+      const slStEl = document.getElementById('slStrength');
+      const strength = slStEl ? (Number(slStEl.value) / 100) : 1;
+      if (strength < 1) {
+        const inv = 1 - strength;
+        for (let i = 0; i < d.length; i += 4) {
+          d[i]     = (origCopy[i]     * inv + d[i]     * strength + 0.5) | 0;
+          d[i + 1] = (origCopy[i + 1] * inv + d[i + 1] * strength + 0.5) | 0;
+          d[i + 2] = (origCopy[i + 2] * inv + d[i + 2] * strength + 0.5) | 0;
+        }
       }
     }
 
     ctx.putImageData(imgData, 0, 0);
   }
 
+  let previewCropCanvas = null;
+  let previewFilteredCanvas = null;
+
+  function compositePreview() {
+    if (!sourceImg || !previewCropCanvas || !previewFilteredCanvas) return;
+    const cw = previewCropCanvas.width;
+    const ch = previewCropCanvas.height;
+    previewCanvas.width = cw;
+    previewCanvas.height = ch;
+    const ctx = previewCanvas.getContext('2d', { willReadFrequently: true });
+    if (showOriginal) {
+      ctx.drawImage(previewCropCanvas, 0, 0);
+      compareBadge.textContent = '원본';
+      return;
+    }
+    compareBadge.textContent = '보정 후';
+    ctx.drawImage(previewCropCanvas, 0, 0);
+    const slStEl = document.getElementById('slStrength');
+    const strength = slStEl ? (Number(slStEl.value) / 100) : 1;
+    if (strength > 0) {
+      ctx.globalAlpha = strength;
+      ctx.drawImage(previewFilteredCanvas, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+  }
+
   function renderPreview() {
     if (!sourceImg) return;
-    compareBadge.textContent = showOriginal ? '원본' : '보정 후';
-    processCanvas(previewSrcCanvas, previewCanvas, false);
+    if (!previewCropCanvas) previewCropCanvas = document.createElement('canvas');
+    if (!previewFilteredCanvas) previewFilteredCanvas = document.createElement('canvas');
+    // 크롭된 원본 캐시
+    const sw = previewSrcCanvas.width, sh = previewSrcCanvas.height;
+    let sx = 0, sy = 0, cw = sw, ch = sh;
+    if (ratioMode === '3:4') {
+      const tr = 3 / 4;
+      if (sw / sh > tr) { cw = Math.round(sh * tr); sx = Math.round((sw - cw) / 2); }
+      else { ch = Math.round(sw / tr); sy = Math.round((sh - ch) * 0.38); }
+    } else if (ratioMode === '1:1') {
+      const side = Math.min(sw, sh);
+      cw = side; ch = side;
+      sx = Math.round((sw - cw) / 2); sy = Math.round((sh - ch) * 0.35);
+    }
+    previewCropCanvas.width = cw;
+    previewCropCanvas.height = ch;
+    previewCropCanvas.getContext('2d', { willReadFrequently: true }).drawImage(previewSrcCanvas, sx, sy, cw, ch, 0, 0, cw, ch);
+
+    if (!showOriginal) {
+      processCanvas(previewSrcCanvas, previewFilteredCanvas, false, true);
+    }
+    compositePreview();
   }
 
   const thumbStrip = document.getElementById('thumbStrip');
@@ -1017,7 +1082,7 @@
   if (slStrength) {
     slStrength.addEventListener('input', () => {
       if (valStrength) valStrength.textContent = slStrength.value + '%';
-      renderPreview();
+      compositePreview();
     });
   }
 

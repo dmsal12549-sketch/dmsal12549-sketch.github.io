@@ -261,6 +261,7 @@
       font-variant-numeric: tabular-nums;
     }
     input[type="range"] {
+      touch-action: none;
       width: 100%;
       accent-color: var(--accent);
       margin: 0;
@@ -447,7 +448,7 @@
         <button class="preset-btn" data-preset="menClean">남자 깔끔</button>
         <button class="preset-btn" data-preset="velvetPeach">도자기 피치</button>
         <button class="preset-btn" data-preset="velvetRose">도자기 로즈</button>
-        <button class="preset-btn" data-preset="milkyWay" style="grid-column: span 3;">✨ 밀크웨이 (스노우 톤)</button>
+        <button class="preset-btn" data-preset="milkyRose" style="grid-column: span 3;">✨ 밀크 로즈 (로즈+밀크)</button>
       </div>
 
       <div class="slider-row" style="margin: 10px 0; padding: 10px 12px; background: var(--surface-alt); border-radius: 12px;">
@@ -563,7 +564,8 @@
       menClean:    { pink: 0, deYellow: 60, bright: 55, smooth: 55, blush: 0, deRed: 55 },
       velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
       velvetRose:  { pink: 72, deYellow: 55, bright: 54, smooth: 25, blush: 65, deRed: 45 },
-      milkyWay:    { pink: 60, deYellow: 40, bright: 56, smooth: 35, blush: 58, deRed: 40 }
+      milkyWay:    { pink: 60, deYellow: 40, bright: 56, smooth: 35, blush: 58, deRed: 40 },
+      milkyRose:   { pink: 66, deYellow: 48, bright: 55, smooth: 30, blush: 62, deRed: 42 }
     };
 
     const fileInput = document.getElementById('fileInput');
@@ -599,6 +601,7 @@
 
     let sourceImg = null;
     let previewOrigCanvas = null;
+    let previewFilteredCanvas = null;
     let ratioMode = 'orig';
     let showOriginal = false;
     let rafPending = false;
@@ -647,7 +650,7 @@
       return { sx, sy, sw, sh };
     }
 
-    function applyPinkCreamToImageData(imgData, cw, ch) {
+    function applyPinkCreamToImageData(imgData, cw, ch, skipStrength) {
       const d = imgData.data;
       const origCopy = new Uint8ClampedArray(d);
       const pinkAmt = Number(slPink.value) / 100;
@@ -660,8 +663,22 @@
       const isPeach = (currentPreset === 'velvetPeach');
       const isRose = (currentPreset === 'velvetRose');
       const isMilky = (currentPreset === 'milkyWay');
+      const isMilkyRose = (currentPreset === 'milkyRose');
       let lut, rDelta, gDelta, bDelta;
-      if (isMilky) {
+      if (isMilkyRose) {
+        const gamma = 1.02 - brightAmt * 0.13;
+        lut = new Uint8ClampedArray(256);
+        for (let v = 0; v < 256; v++) {
+          let n = v / 255;
+          if (n > 0.76) n = 0.76 + (n - 0.76) * 0.71;
+          n = Math.pow(n, gamma);
+          n = (n - 0.012) / 0.988 * 255;
+          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+        }
+        rDelta = pinkAmt * 13.2;
+        gDelta = pinkAmt * 2.3;
+        bDelta = pinkAmt * 2.2;
+      } else if (isMilky) {
         const gamma = 1.0 - brightAmt * 0.12;
         lut = new Uint8ClampedArray(256);
         for (let v = 0; v < 256; v++) {
@@ -845,7 +862,7 @@
           }
         }
 
-        const maxBlend = (isPeach || isRose || isMilky) ? (smoothAmt * 0.25) : (smoothAmt * 0.32);
+        const maxBlend = (isPeach || isRose || isMilky || isMilkyRose) ? (smoothAmt * 0.24) : (smoothAmt * 0.32);
         for (let y = 0; y < ch; y++) {
           const rOff = y * rowStride;
           const rUp = (y > 0 ? y - 1 : 0) * rowStride;
@@ -881,7 +898,7 @@
               }
             }
 
-            const sh = isRose ? 0.65 : ((isPeach || isMilky) ? 0.52 : 0.35);
+            const sh = isRose ? 0.65 : (isMilkyRose ? 0.58 : ((isPeach || isMilky) ? 0.52 : 0.35));
             r += (toned[i] * 4 - toned[iL] - toned[iR] - toned[iU] - toned[iD]) * sh * 0.25;
             g += (toned[i + 1] * 4 - toned[iL + 1] - toned[iR + 1] - toned[iU + 1] - toned[iD + 1]) * sh * 0.25;
             b += (toned[i + 2] * 4 - toned[iL + 2] - toned[iR + 2] - toned[iU + 2] - toned[iD + 2]) * sh * 0.25;
@@ -896,14 +913,16 @@
         d.set(toned);
       }
 
-      const slStEl = document.getElementById('slStrength');
-      const strength = slStEl ? (Number(slStEl.value) / 100) : 1;
-      if (strength < 1) {
-        const inv = 1 - strength;
-        for (let i = 0; i < d.length; i += 4) {
-          d[i]     = (origCopy[i]     * inv + d[i]     * strength + 0.5) | 0;
-          d[i + 1] = (origCopy[i + 1] * inv + d[i + 1] * strength + 0.5) | 0;
-          d[i + 2] = (origCopy[i + 2] * inv + d[i + 2] * strength + 0.5) | 0;
+      if (!skipStrength) {
+        const slStEl = document.getElementById('slStrength');
+        const strength = slStEl ? (Number(slStEl.value) / 100) : 1;
+        if (strength < 1) {
+          const inv = 1 - strength;
+          for (let i = 0; i < d.length; i += 4) {
+            d[i]     = (origCopy[i]     * inv + d[i]     * strength + 0.5) | 0;
+            d[i + 1] = (origCopy[i + 1] * inv + d[i + 1] * strength + 0.5) | 0;
+            d[i + 2] = (origCopy[i + 2] * inv + d[i + 2] * strength + 0.5) | 0;
+          }
         }
       }
       return imgData;
@@ -927,21 +946,39 @@
       sizeHint.textContent = `${sw}×${sh}`;
     }
 
-    function renderPreview() {
-      if (!sourceImg || !previewOrigCanvas) return;
-      const cw = previewOrigCanvas.width;
-      const ch = previewOrigCanvas.height;
+    function compositePreview() {
+      if (!sourceImg || !previewOrigCanvas || !previewFilteredCanvas) return;
       const ctx = previewCanvas.getContext('2d', { willReadFrequently: true });
       if (showOriginal) {
         ctx.drawImage(previewOrigCanvas, 0, 0);
         compareBadge.textContent = '원본';
         return;
       }
-      const origCtx = previewOrigCanvas.getContext('2d', { willReadFrequently: true });
-      const imgData = origCtx.getImageData(0, 0, cw, ch);
-      applyPinkCreamToImageData(imgData, cw, ch);
-      ctx.putImageData(imgData, 0, 0);
       compareBadge.textContent = '보정 후';
+      ctx.drawImage(previewOrigCanvas, 0, 0);
+      const slStEl = document.getElementById('slStrength');
+      const strength = slStEl ? (Number(slStEl.value) / 100) : 1;
+      if (strength > 0) {
+        ctx.globalAlpha = strength;
+        ctx.drawImage(previewFilteredCanvas, 0, 0);
+        ctx.globalAlpha = 1;
+      }
+    }
+
+    function renderPreview() {
+      if (!sourceImg || !previewOrigCanvas) return;
+      const cw = previewOrigCanvas.width;
+      const ch = previewOrigCanvas.height;
+      if (!previewFilteredCanvas) previewFilteredCanvas = document.createElement('canvas');
+      previewFilteredCanvas.width = cw;
+      previewFilteredCanvas.height = ch;
+      if (!showOriginal) {
+        const origCtx = previewOrigCanvas.getContext('2d', { willReadFrequently: true });
+        const imgData = origCtx.getImageData(0, 0, cw, ch);
+        applyPinkCreamToImageData(imgData, cw, ch, true);
+        previewFilteredCanvas.getContext('2d', { willReadFrequently: true }).putImageData(imgData, 0, 0);
+      }
+      compositePreview();
     }
 
     function scheduleRender() {
@@ -1379,7 +1416,7 @@
     if (slStrength) {
       slStrength.addEventListener('input', () => {
         if (valStrength) valStrength.textContent = slStrength.value + '%';
-        scheduleRender();
+        compositePreview();
       });
     }
 
