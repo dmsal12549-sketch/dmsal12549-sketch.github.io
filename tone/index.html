@@ -421,6 +421,10 @@
             <span class="swatch" style="background: linear-gradient(135deg, #F8D3DC, #FDF5F7);"></span>
             <span>도자기 로즈</span>
           </button>
+          <button class="preset-btn" data-preset="milkyWay" type="button" style="grid-column: span 3;">
+            <span class="swatch" style="background: linear-gradient(135deg, #E8CBBF, #FBF6F0);"></span>
+            <span>✨ 밀크웨이 (스노우 톤)</span>
+          </button>
         </div>
       </div>
 
@@ -487,7 +491,8 @@
     softNatural: { pink: 45, deYellow: 45, bright: 48, smooth: 35, blush: 28, deRed: 40 },
     menClean:    { pink: 0, deYellow: 60, bright: 55, smooth: 55, blush: 0, deRed: 55 },
     velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
-    velvetRose:  { pink: 72, deYellow: 55, bright: 54, smooth: 25, blush: 65, deRed: 45 }
+    velvetRose:  { pink: 72, deYellow: 55, bright: 54, smooth: 25, blush: 65, deRed: 45 },
+    milkyWay:    { pink: 60, deYellow: 40, bright: 56, smooth: 35, blush: 58, deRed: 40 }
   };
 
   const LS_KEY = 'minnot_photo_tone_settings_v1';
@@ -691,8 +696,22 @@
 
     const isPeach = (activePreset === 'velvetPeach');
     const isRose = (activePreset === 'velvetRose');
+    const isMilky = (activePreset === 'milkyWay');
     let lut, rDelta, gDelta, bDelta;
-    if (isRose) {
+    if (isMilky) {
+      // 스노우 Milky way 톤: 따뜻한 우유 크림-피치 + 다크초코 섀도우 + 부드러운 하이라이트
+      const gamma = 1.0 - brightAmt * 0.12;
+      lut = new Uint8ClampedArray(256);
+      for (let v = 0; v < 256; v++) {
+        let n = v / 255;
+        if (n > 0.78) n = 0.78 + (n - 0.78) * 0.70;
+        n = Math.pow(n, gamma) * 250 + 5;
+        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+      }
+      rDelta = pinkAmt * 14.0;
+      gDelta = pinkAmt * 2.5;
+      bDelta = pinkAmt * 0.5;
+    } else if (isRose) {
       // 뿌연 섀도우 리프트 제거 + 블랙 깊이감 + 하이라이트 롤오프 + 맑은 로즈 톤
       const gamma = 1.04 - brightAmt * 0.14;
       lut = new Uint8ClampedArray(256);
@@ -822,7 +841,7 @@
     if (smoothAmt > 0.01) {
       const radius = isPeach ? (isFullRes ? Math.max(2, Math.round(cw / 360)) : 2) : (isFullRes ? Math.max(3, Math.round(cw / 260)) : 3);
       const blurred = fastBlurRGB(toned, cw, ch, radius);
-      const sFactor = (isPeach || isRose) ? (smoothAmt * 0.22) : (smoothAmt * 0.36);
+      const sFactor = (isPeach || isRose || isMilky) ? (smoothAmt * 0.25) : (smoothAmt * 0.36);
 
       for (let y = 0; y < ch; y++) {
         const yNext = y < ch - 1 ? y + 1 : y;
@@ -854,7 +873,7 @@
 
           const iL = (y * cw + xPrev) * 4;
           const iU = (yPrev * cw + x) * 4;
-          const sh = isRose ? 0.65 : (isPeach ? 0.55 : 0.35);
+          const sh = isRose ? 0.65 : ((isPeach || isMilky) ? 0.52 : 0.35);
           r += (toned[i] * 4 - toned[iL] - toned[iR] - toned[iU] - toned[iD]) * sh * 0.25;
           g += (toned[i + 1] * 4 - toned[iL + 1] - toned[iR + 1] - toned[iU + 1] - toned[iD + 1]) * sh * 0.25;
           b += (toned[i + 2] * 4 - toned[iL + 2] - toned[iR + 2] - toned[iU + 2] - toned[iD + 2]) * sh * 0.25;
