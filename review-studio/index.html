@@ -203,7 +203,7 @@
     .preset-row {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
+      gap: 6px;
       margin-top: 10px;
     }
 
@@ -409,7 +409,7 @@
       </div>
     </div>
 
-    <input type="file" id="fileInput" accept="image/*" />
+    <input type="file" id="fileInput" accept="image/*" multiple />
 
     <!-- 1. 사진 보정 -->
     <div class="card">
@@ -428,11 +428,14 @@
         <span class="badge-compare" id="compareBadge" style="display:none;">보정 후</span>
       </div>
 
+      <div id="thumbStrip" style="display:none; gap:8px; overflow-x:auto; padding:10px 2px 2px;"></div>
+
       <div class="preview-toolbar">
         <div class="chip-row">
           <button class="chip active" data-ratio="orig">원본 비율</button>
           <button class="chip" data-ratio="3:4">3:4</button>
           <button class="chip" data-ratio="1:1">1:1</button>
+          <button class="chip" id="btnSkinBright">✨ 피부 밝게</button>
         </div>
         <span style="font-size:11.5px;color:var(--text-muted);">사진 길게 눌러 원본 비교</span>
       </div>
@@ -441,34 +444,37 @@
         <button class="preset-btn active" data-preset="roseCream">로즈 크림</button>
         <button class="preset-btn" data-preset="clearPink">맑은 핑크</button>
         <button class="preset-btn" data-preset="softNatural">내추럴</button>
+        <button class="preset-btn" data-preset="menClean">남자 깔끔</button>
+        <button class="preset-btn" data-preset="velvetPeach">도자기 피치</button>
+        <button class="preset-btn" data-preset="velvetRose">도자기 로즈</button>
       </div>
 
       <button class="toggle-tune" id="btnToggleTune">세부 톤 조절 열기 ▾</button>
 
       <div class="sliders-wrap" id="slidersWrap">
         <div class="slider-row">
-          <div class="slider-head"><span>핑크 생기</span><span class="slider-val" id="valPink">65</span></div>
-          <input type="range" id="slPink" min="0" max="100" value="65">
+          <div class="slider-head"><span>핑크 생기</span><span class="slider-val" id="valPink">68</span></div>
+          <input type="range" id="slPink" min="0" max="100" value="68">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>노란기 빼기</span><span class="slider-val" id="valDeYellow">60</span></div>
-          <input type="range" id="slDeYellow" min="0" max="100" value="60">
+          <div class="slider-head"><span>노란기 빼기</span><span class="slider-val" id="valDeYellow">65</span></div>
+          <input type="range" id="slDeYellow" min="0" max="100" value="65">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>화사한 밝기</span><span class="slider-val" id="valBright">50</span></div>
-          <input type="range" id="slBright" min="0" max="100" value="50">
+          <div class="slider-head"><span>화사한 밝기</span><span class="slider-val" id="valBright">62</span></div>
+          <input type="range" id="slBright" min="0" max="100" value="62">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>피부 결 정돈 (눈썹 보호)</span><span class="slider-val" id="valSmooth">35</span></div>
-          <input type="range" id="slSmooth" min="0" max="100" value="35">
+          <div class="slider-head"><span>피부 결 정돈 (눈썹 보호)</span><span class="slider-val" id="valSmooth">52</span></div>
+          <input type="range" id="slSmooth" min="0" max="100" value="52">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>립·블러셔 생기</span><span class="slider-val" id="valBlush">35</span></div>
-          <input type="range" id="slBlush" min="0" max="100" value="35">
+          <div class="slider-head"><span>립·블러셔 생기</span><span class="slider-val" id="valBlush">45</span></div>
+          <input type="range" id="slBlush" min="0" max="100" value="45">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>붉은기(홍조) 정돈</span><span class="slider-val" id="valDeRed">45</span></div>
-          <input type="range" id="slDeRed" min="0" max="100" value="45">
+          <div class="slider-head"><span>붉은기(홍조) 정돈</span><span class="slider-val" id="valDeRed">55</span></div>
+          <input type="range" id="slDeRed" min="0" max="100" value="55">
         </div>
       </div>
 
@@ -528,10 +534,11 @@
 
   <!-- Save Modal -->
   <div class="modal-backdrop" id="saveModal">
-    <div class="modal-card">
+    <div class="modal-card" style="max-height:86vh;overflow-y:auto;">
       <h3 class="modal-title">보정 사진이 완성됐어요</h3>
       <p class="modal-desc">아래 이미지를 길게 눌러 '사진에 저장'하거나,<br>저장 버튼을 눌러 바로 내려받으세요.<br><span class="modal-note">카톡 내 브라우저라면 다른 브라우저(사파리·크롬)로 열면 저장이 더 안정적입니다.</span></p>
       <img class="modal-img" id="modalImg" alt="보정 완료 사진" />
+      <div id="multiResults" style="display:none;flex-direction:column;gap:10px;margin-bottom:12px;"></div>
       <div class="modal-btns">
         <button class="modal-btn close" id="btnCloseModal">닫기</button>
         <a class="modal-btn dl" id="modalDownloadLink" download="minnot_review.jpg">파일로 저장</a>
@@ -544,9 +551,12 @@
   <script>
     // ---------- 1. PHOTO TONE ENGINE ----------
     const PRESETS = {
-      roseCream:   { pink: 65, deYellow: 60, bright: 50, smooth: 35, blush: 35, deRed: 45 },
-      clearPink:   { pink: 80, deYellow: 75, bright: 62, smooth: 40, blush: 42, deRed: 55 },
-      softNatural: { pink: 42, deYellow: 40, bright: 40, smooth: 25, blush: 22, deRed: 35 }
+      roseCream:   { pink: 68, deYellow: 65, bright: 62, smooth: 52, blush: 45, deRed: 55 },
+      clearPink:   { pink: 80, deYellow: 75, bright: 68, smooth: 55, blush: 48, deRed: 60 },
+      softNatural: { pink: 45, deYellow: 45, bright: 48, smooth: 35, blush: 28, deRed: 40 },
+      menClean:    { pink: 0, deYellow: 60, bright: 55, smooth: 55, blush: 0, deRed: 55 },
+      velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
+      velvetRose:  { pink: 75, deYellow: 75, bright: 66, smooth: 42, blush: 62, deRed: 45 }
     };
 
     const fileInput = document.getElementById('fileInput');
@@ -586,6 +596,11 @@
     let showOriginal = false;
     let rafPending = false;
     let activeModalBlobUrl = null;
+    let currentPreset = 'roseCream';
+    let skinBrightBoost = false;
+    let photoItems = [];
+    let activePhotoIdx = 0;
+    let multiBlobUrls = [];
 
     function syncSliderUI() {
       valPink.textContent = slPink.value;
@@ -634,19 +649,35 @@
       const blushAmt = Number(slBlush.value) / 100;
       const deRedAmt = Number(slDeRed.value) / 100;
 
-      const brightShift = brightAmt * 18;
-      const contrast = 1 + (0.04 + brightAmt * 0.06);
-      const gamma = 1 - brightAmt * 0.14;
-      const lut = new Uint8ClampedArray(256);
-      for (let v = 0; v < 256; v++) {
-        let n = (v / 255) ** gamma * 255 + brightShift;
-        n = (n - 128) * contrast + 128;
-        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+      const isPeach = (currentPreset === 'velvetPeach' || currentPreset === 'velvetRose');
+      const isRose = (currentPreset === 'velvetRose');
+      let lut, rDelta, gDelta, bDelta;
+      if (isPeach) {
+        const gamma = 1 - brightAmt * (isRose ? 0.19 : 0.17);
+        const lift = (isRose ? 7 : 6) + brightAmt * (isRose ? 15 : 14);
+        const scaleOut = 255 - lift;
+        lut = new Uint8ClampedArray(256);
+        for (let v = 0; v < 256; v++) {
+          const n = (v / 255) ** gamma * scaleOut + lift;
+          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+        }
+        rDelta = isRose ? (pinkAmt * 11.5) : (pinkAmt * 13.0);
+        gDelta = isRose ? (pinkAmt * 1.5)  : (pinkAmt * 2.2);
+        bDelta = isRose ? (pinkAmt * 8.5)  : (pinkAmt * 5.2);
+      } else {
+        const brightShift = brightAmt * 18;
+        const contrast = 1 + (0.04 + brightAmt * 0.06);
+        const gamma = 1 - brightAmt * 0.14;
+        lut = new Uint8ClampedArray(256);
+        for (let v = 0; v < 256; v++) {
+          let n = (v / 255) ** gamma * 255 + brightShift;
+          n = (n - 128) * contrast + 128;
+          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+        }
+        rDelta = pinkAmt * 7.5 - deYellowAmt * 2.0;
+        gDelta = deYellowAmt * 1.5 - pinkAmt * 3.0;
+        bDelta = deYellowAmt * 8.0 + pinkAmt * 3.5;
       }
-
-      const rDelta = pinkAmt * 7.5 - deYellowAmt * 2.0;
-      const gDelta = deYellowAmt * 1.5 - pinkAmt * 3.0;
-      const bDelta = deYellowAmt * 8.0 + pinkAmt * 3.5;
 
       const nPixels = cw * ch;
       const toned = new Uint8ClampedArray(nPixels * 4);
@@ -663,49 +694,70 @@
           if (w < 0) w = 0;
           else if (w > 1) w = 1;
 
-          r += rDelta * w;
-          g += gDelta * w;
-          b += bDelta * w;
+          if (currentPreset === 'menClean' || (pinkAmt <= 0.05 && blushAmt <= 0.02)) {
+            const desat = (0.14 + deRedAmt * 0.22) * w;
+            r += (lum - r) * desat + 1.5 * w;
+            g += (lum - g) * desat + 1.5 * w;
+            b += (lum - b) * desat + (deYellowAmt * 9.0) * w;
+          } else {
+            r += rDelta * w;
+            g += gDelta * w;
+            b += bDelta * w;
 
-          if (blushAmt > 0.01 && lum > 55 && lum < 235) {
-            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-            if (yNorm > 0.52 && cr >= 146 && cr <= 185 && cb >= 85 && cb <= 132 && (r - g) > 16) {
-              const lipW = Math.min(1, (cr - 146) / 20) * blushAmt;
-              r += 9.0 * lipW;
-              g -= 3.8 * lipW;
-              b -= 0.8 * lipW;
-            } else if (yNorm > 0.42 && yNorm < 0.72 && cr >= 132 && cr <= 170 && cb >= 78 && cb <= 126) {
-              const nx = (x / cw - 0.50) / 0.26;
-              const nyCheek = (yNorm - 0.56) / 0.14;
-              const dist2 = nx * nx + nyCheek * nyCheek;
-              if (dist2 < 1.6) {
-                const cheekW = Math.exp(-dist2 * 1.4) * blushAmt;
-                r += 5.0 * cheekW;
-                g -= 1.0 * cheekW;
-                b -= 0.6 * cheekW;
+            if (blushAmt > 0.01 && lum > 55 && lum < 235) {
+              const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+              const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+              if (yNorm > 0.52 && cr >= 146 && cr <= 185 && cb >= 85 && cb <= 132 && (r - g) > 16) {
+                const lipW = Math.min(1, (cr - 146) / 20) * blushAmt;
+                r += 9.0 * lipW;
+                g -= 3.8 * lipW;
+                b -= 0.8 * lipW;
+              } else if (yNorm > 0.42 && yNorm < 0.72 && cr >= 132 && cr <= 170 && cb >= 78 && cb <= 126) {
+                const nx = (x / cw - 0.50) / 0.26;
+                const nyCheek = (yNorm - 0.56) / 0.14;
+                const dist2 = nx * nx + nyCheek * nyCheek;
+                if (dist2 < 1.6) {
+                  const cheekW = Math.exp(-dist2 * 1.4) * blushAmt;
+                  r += 5.0 * cheekW;
+                  g -= 1.0 * cheekW;
+                  b -= 0.6 * cheekW;
+                }
+              }
+            }
+
+            if (deRedAmt > 0.01 && lum > 65 && lum < 242) {
+              const rgDiff = r - g;
+              if (rgDiff > 20) {
+                const cbR = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+                const crR = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+                const isLip = (yNorm > 0.52 && crR > 152 && lum < 145);
+                if (!isLip && crR >= 134 && cbR >= 76 && cbR <= 134) {
+                  let t = (rgDiff - 20) / 18;
+                  if (t > 1) t = 1;
+                  const smoothT = t * t * (3 - 2 * t);
+                  const excess = smoothT * Math.min(28, rgDiff - 20) * deRedAmt;
+                  r -= excess * 0.16;
+                  g += excess * 0.10;
+                  b += excess * 0.30;
+                }
               }
             }
           }
 
-          if (deRedAmt > 0.01 && lum > 65 && lum < 240) {
-            const rgDiff = r - g;
-            if (rgDiff > 28) {
-              const cbR = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-              const crR = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-              const isLip = (yNorm > 0.52 && crR > 152 && lum < 145);
-              if (!isLip && crR >= 140 && cbR >= 76 && cbR <= 132) {
-                const excess = Math.min(35, rgDiff - 28) * deRedAmt;
-                r -= excess * 0.35;
-                g += excess * 0.35;
-                b += excess * 0.28;
-              }
+          if (skinBrightBoost) {
+            const cbB = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+            const crB = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+            if (crB >= 128 && crB <= 180 && cbB >= 74 && cbB <= 134 && lum > 55) {
+              const liftB = 16 * (1 - lum / 295);
+              r += liftB * 1.02;
+              g += liftB;
+              b += liftB * 0.98;
             }
           }
 
-          toned[i]     = r;
-          toned[i + 1] = g;
-          toned[i + 2] = b;
+          toned[i]     = r < 0 ? 0 : (r > 255 ? 255 : r);
+          toned[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+          toned[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
           toned[i + 3] = 255;
         }
       }
@@ -758,7 +810,7 @@
           }
         }
 
-        const maxBlend = smoothAmt * 0.42;
+        const maxBlend = isPeach ? (smoothAmt * 0.24) : (smoothAmt * 0.32);
         for (let y = 0; y < ch; y++) {
           const rOff = y * rowStride;
           const rUp = (y > 0 ? y - 1 : 0) * rowStride;
@@ -766,33 +818,42 @@
           for (let x = 0; x < cw; x++) {
             const x4 = x * 4;
             const i = rOff + x4;
-            const r = toned[i], g = toned[i + 1], b = toned[i + 2];
+            let r = toned[i], g = toned[i + 1], b = toned[i + 2];
             const lum = 0.299 * r + 0.587 * g + 0.114 * b;
-            if (lum < 85) { d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255; continue; }
-
-            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-            if (cb < 72 || cb > 136 || cr < 126 || cr > 180) {
-              d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255; continue;
-            }
 
             const iL = rOff + (x > 0 ? x - 1 : 0) * 4;
             const iR = rOff + (x < cw - 1 ? x + 1 : cw - 1) * 4;
             const iU = rUp + x4;
             const iD = rDn + x4;
-            const edge = Math.abs(toned[iR] - toned[iL]) + Math.abs(toned[iD] - toned[iU]) +
-                         Math.abs(toned[iR + 1] - toned[iL + 1]) + Math.abs(toned[iD + 1] - toned[iU + 1]);
 
-            let protect = 1 - edge / 45;
-            if (protect < 0) protect = 0;
-            const bIdx = (y * cw + x) * 3;
-            const diff = Math.abs(r - blur[bIdx]) + Math.abs(g - blur[bIdx + 1]);
-            if (diff > 36) protect = 0;
+            if (lum >= 85) {
+              const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+              const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+              if (cb >= 72 && cb <= 136 && cr >= 126 && cr <= 180) {
+                const edge = Math.abs(toned[iR] - toned[iL]) + Math.abs(toned[iD] - toned[iU]) +
+                             Math.abs(toned[iR + 1] - toned[iL + 1]) + Math.abs(toned[iD + 1] - toned[iU + 1]);
+                let protect = 1 - edge / 85;
+                if (protect < 0) protect = 0;
+                const bIdx = (y * cw + x) * 3;
+                const diff = Math.abs(r - blur[bIdx]) + Math.abs(g - blur[bIdx + 1]);
+                const diffAtten = Math.max(0, 1 - diff / 65);
+                protect *= diffAtten;
 
-            const blend = maxBlend * protect;
-            d[i]     = r + (blur[bIdx]     - r) * blend;
-            d[i + 1] = g + (blur[bIdx + 1] - g) * blend;
-            d[i + 2] = b + (blur[bIdx + 2] - b) * blend;
+                const blend = maxBlend * protect;
+                r = r + (blur[bIdx]     - r) * blend;
+                g = g + (blur[bIdx + 1] - g) * blend;
+                b = b + (blur[bIdx + 2] - b) * blend;
+              }
+            }
+
+            const sh = isPeach ? 0.55 : 0.35;
+            r += (toned[i] * 4 - toned[iL] - toned[iR] - toned[iU] - toned[iD]) * sh * 0.25;
+            g += (toned[i + 1] * 4 - toned[iL + 1] - toned[iR + 1] - toned[iU + 1] - toned[iD + 1]) * sh * 0.25;
+            b += (toned[i + 2] * 4 - toned[iL + 2] - toned[iR + 2] - toned[iU + 2] - toned[iD + 2]) * sh * 0.25;
+
+            d[i]     = r < 0 ? 0 : (r > 255 ? 255 : r);
+            d[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+            d[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
             d[i + 3] = 255;
           }
         }
@@ -843,26 +904,57 @@
       requestAnimationFrame(() => { rafPending = false; renderPreview(); });
     }
 
-    function handleFile(file) {
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          sourceImg = img;
-          uploadBox.classList.add('has-image');
-          emptyState.style.display = 'none';
-          previewCanvas.style.display = 'block';
-          compareBadge.style.display = 'inline-block';
-          btnSaveMain.disabled = false;
-          btnSaveTop.disabled = false;
-          buildPreviewBase();
-          renderPreview();
-          generateReview();
+    const thumbStrip = document.getElementById('thumbStrip');
+    const multiResults = document.getElementById('multiResults');
+
+    function selectPhoto(idx) {
+      if (idx < 0 || idx >= photoItems.length) return;
+      activePhotoIdx = idx;
+      sourceImg = photoItems[idx];
+      uploadBox.classList.add('has-image');
+      emptyState.style.display = 'none';
+      previewCanvas.style.display = 'block';
+      compareBadge.style.display = 'inline-block';
+      btnSaveMain.disabled = false;
+      btnSaveTop.disabled = false;
+      btnSaveMain.textContent = photoItems.length > 1 ? `전체 ${photoItems.length}장 저장하기` : '원본 화질로 사진 저장하기';
+      Array.from(thumbStrip.children).forEach((el, i) => {
+        el.style.borderColor = i === idx ? 'var(--accent)' : 'var(--border)';
+        el.style.opacity = i === idx ? '1' : '0.7';
+      });
+      buildPreviewBase();
+      renderPreview();
+    }
+
+    function handleFiles(fileList) {
+      const files = Array.from(fileList || []).filter(f => f && f.type.startsWith('image/'));
+      if (!files.length) return;
+      photoItems = [];
+      thumbStrip.innerHTML = '';
+      thumbStrip.style.display = files.length > 1 ? 'flex' : 'none';
+
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            photoItems[idx] = img;
+            if (files.length > 1) {
+              const thumb = document.createElement('img');
+              thumb.src = ev.target.result;
+              thumb.style.cssText = 'width:50px;height:50px;object-fit:cover;border-radius:10px;border:2px solid var(--border);flex:0 0 auto;cursor:pointer;';
+              thumb.addEventListener('click', () => selectPhoto(idx));
+              thumbStrip.appendChild(thumb);
+            }
+            if (idx === 0) {
+              selectPhoto(0);
+              generateReview();
+            }
+          };
+          img.src = ev.target.result;
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
+        reader.readAsDataURL(file);
+      });
     }
 
     function dataURLtoBlob(dataUrl) {
@@ -874,34 +966,73 @@
       return new Blob([arr], { type: mime });
     }
 
+    function renderFullDataUrl(imgObj) {
+      const { sx, sy, sw, sh } = buildCropRect(imgObj.naturalWidth, imgObj.naturalHeight, ratioMode);
+      const maxExport = 2048;
+      const scale = Math.min(1, maxExport / Math.max(sw, sh));
+      const cw = Math.max(1, Math.round(sw * scale));
+      const ch = Math.max(1, Math.round(sh * scale));
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = cw;
+      outCanvas.height = ch;
+      const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(imgObj, sx, sy, sw, sh, 0, 0, cw, ch);
+
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      applyPinkCreamToImageData(imgData, cw, ch);
+      ctx.putImageData(imgData, 0, 0);
+      return outCanvas.toDataURL('image/jpeg', 0.94);
+    }
+
     function exportHighRes() {
       if (!sourceImg) return;
       try {
-        const { sx, sy, sw, sh } = buildCropRect(sourceImg.naturalWidth, sourceImg.naturalHeight, ratioMode);
-        const maxExport = 2048;
-        const scale = Math.min(1, maxExport / Math.max(sw, sh));
-        const cw = Math.max(1, Math.round(sw * scale));
-        const ch = Math.max(1, Math.round(sh * scale));
+        multiBlobUrls.forEach(u => URL.revokeObjectURL(u));
+        multiBlobUrls = [];
+        multiResults.innerHTML = '';
 
-        const outCanvas = document.createElement('canvas');
-        outCanvas.width = cw;
-        outCanvas.height = ch;
-        const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
-        ctx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, cw, ch);
+        if (photoItems.length <= 1) {
+          modalImg.style.display = 'block';
+          modalDownloadLink.style.display = 'block';
+          multiResults.style.display = 'none';
 
-        const imgData = ctx.getImageData(0, 0, cw, ch);
-        applyPinkCreamToImageData(imgData, cw, ch);
-        ctx.putImageData(imgData, 0, 0);
+          const dataUrl = renderFullDataUrl(sourceImg);
+          if (activeModalBlobUrl) { URL.revokeObjectURL(activeModalBlobUrl); activeModalBlobUrl = null; }
+          const blobUrl = URL.createObjectURL(dataURLtoBlob(dataUrl));
+          activeModalBlobUrl = blobUrl;
 
-        const dataUrl = outCanvas.toDataURL('image/jpeg', 0.94);
-        if (activeModalBlobUrl) { URL.revokeObjectURL(activeModalBlobUrl); activeModalBlobUrl = null; }
-        const blobUrl = URL.createObjectURL(dataURLtoBlob(dataUrl));
-        activeModalBlobUrl = blobUrl;
+          modalImg.src = dataUrl;
+          modalDownloadLink.href = blobUrl;
+          modalDownloadLink.download = `minnot_review_${Date.now()}.jpg`;
+          saveModal.classList.add('open');
+        } else {
+          modalImg.style.display = 'none';
+          modalDownloadLink.style.display = 'none';
+          multiResults.style.display = 'flex';
 
-        modalImg.src = dataUrl;
-        modalDownloadLink.href = blobUrl;
-        modalDownloadLink.download = `minnot_review_${Date.now()}.jpg`;
-        saveModal.classList.add('open');
+          photoItems.forEach((imgObj, idx) => {
+            if (!imgObj) return;
+            const dataUrl = renderFullDataUrl(imgObj);
+            const blobUrl = URL.createObjectURL(dataURLtoBlob(dataUrl));
+            multiBlobUrls.push(blobUrl);
+
+            const wrap = document.createElement('div');
+            wrap.style.cssText = 'border:1px solid var(--border);border-radius:12px;padding:10px;background:var(--surface-alt);display:flex;flex-direction:column;gap:8px;';
+            const im = document.createElement('img');
+            im.src = dataUrl;
+            im.style.cssText = 'width:100%;max-height:36vh;object-fit:contain;border-radius:10px;background:#111;';
+            const a = document.createElement('a');
+            a.href = blobUrl;
+            a.download = `minnot_review_${idx + 1}.jpg`;
+            a.className = 'modal-btn dl';
+            a.textContent = `${idx + 1}번 사진 저장하기`;
+            wrap.appendChild(im);
+            wrap.appendChild(a);
+            multiResults.appendChild(wrap);
+          });
+          saveModal.classList.add('open');
+        }
       } catch {
         showToast('저장 중 오류가 났어요.');
       }
@@ -1136,7 +1267,19 @@
       if (!sourceImg) fileInput.click();
     });
     btnPickTop.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files && e.target.files.length) {
+        handleFiles(e.target.files);
+        fileInput.value = '';
+      }
+    });
+
+    const btnSkinBright = document.getElementById('btnSkinBright');
+    btnSkinBright.addEventListener('click', () => {
+      skinBrightBoost = !skinBrightBoost;
+      btnSkinBright.classList.toggle('active', skinBrightBoost);
+      if (sourceImg) renderPreview();
+    });
 
     btnSaveTop.addEventListener('click', exportHighRes);
     btnSaveMain.addEventListener('click', exportHighRes);
@@ -1159,20 +1302,23 @@
       });
     });
 
+    function applyPreset(name) {
+      const p = PRESETS[name];
+      if (!p) return;
+      currentPreset = name;
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === name));
+      slPink.value = p.pink;
+      slDeYellow.value = p.deYellow;
+      slBright.value = p.bright;
+      slSmooth.value = p.smooth;
+      slBlush.value = p.blush;
+      slDeRed.value = p.deRed;
+      syncSliderUI();
+      renderPreview();
+    }
+
     document.querySelectorAll('[data-preset]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        const p = PRESETS[btn.dataset.preset];
-        slPink.value = p.pink;
-        slDeYellow.value = p.deYellow;
-        slBright.value = p.bright;
-        slSmooth.value = p.smooth;
-        slBlush.value = p.blush;
-        slDeRed.value = p.deRed;
-        syncSliderUI();
-        renderPreview();
-      });
+      btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
     });
 
     [slPink, slDeYellow, slBright, slSmooth, slBlush, slDeRed].forEach(sl => {
@@ -1206,6 +1352,7 @@
         btn.classList.add('active');
         selGender = btn.dataset.gender;
         document.getElementById('toneLabel').textContent = selGender === 'female' ? '여자 말투' : '남자 말투';
+        applyPreset(selGender === 'male' ? 'menClean' : 'roseCream');
         generateReview();
       });
     });

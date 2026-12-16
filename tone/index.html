@@ -362,7 +362,7 @@
     </div>
   </header>
 
-  <input type="file" id="fileInput" accept="image/*">
+  <input type="file" id="fileInput" accept="image/*" multiple>
 
   <div class="grid">
     <div class="stage-card">
@@ -378,12 +378,15 @@
         <span class="compare-badge" id="compareBadge">보정 후</span>
       </div>
 
+      <div id="thumbStrip" style="display:none; gap:8px; overflow-x:auto; padding:10px 2px 2px;"></div>
+
       <div class="stage-bar" id="stageBar">
         <div class="ratio-group">
           <button class="chip active" data-ratio="orig" type="button">원본 비율</button>
           <button class="chip" data-ratio="3:4" type="button">인스타 3:4</button>
           <button class="chip" data-ratio="1:1" type="button">정방형 1:1</button>
         </div>
+        <button class="chip" id="skinBrightBtn" type="button">✨ 피부 밝게</button>
         <button class="chip" id="compareBtn" type="button">길게 눌러 원본 보기</button>
       </div>
     </div>
@@ -406,33 +409,45 @@
             <span class="swatch" style="background: linear-gradient(135deg, #F2DCD2, #F8F3EF);"></span>
             <span>내추럴</span>
           </button>
+          <button class="preset-btn" data-preset="menClean" type="button">
+            <span class="swatch" style="background: linear-gradient(135deg, #E7DED8, #F4F1EE);"></span>
+            <span>남자 깔끔</span>
+          </button>
+          <button class="preset-btn" data-preset="velvetPeach" type="button">
+            <span class="swatch" style="background: linear-gradient(135deg, #F5D5C8, #FAF0EA);"></span>
+            <span>도자기 피치</span>
+          </button>
+          <button class="preset-btn" data-preset="velvetRose" type="button">
+            <span class="swatch" style="background: linear-gradient(135deg, #F8D3DC, #FDF5F7);"></span>
+            <span>도자기 로즈</span>
+          </button>
         </div>
       </div>
 
       <div class="sliders">
         <div class="slider-row">
-          <div class="slider-head"><span>핑크 생기</span><span class="slider-val" id="valPink">65</span></div>
-          <input type="range" id="slPink" min="0" max="100" value="65">
+          <div class="slider-head"><span>핑크 생기</span><span class="slider-val" id="valPink">68</span></div>
+          <input type="range" id="slPink" min="0" max="100" value="68">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>노란기 빼기</span><span class="slider-val" id="valDeYellow">60</span></div>
-          <input type="range" id="slDeYellow" min="0" max="100" value="60">
+          <div class="slider-head"><span>노란기 빼기</span><span class="slider-val" id="valDeYellow">65</span></div>
+          <input type="range" id="slDeYellow" min="0" max="100" value="65">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>화사한 밝기</span><span class="slider-val" id="valBright">50</span></div>
-          <input type="range" id="slBright" min="0" max="100" value="50">
+          <div class="slider-head"><span>화사한 밝기</span><span class="slider-val" id="valBright">62</span></div>
+          <input type="range" id="slBright" min="0" max="100" value="62">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>피부 결 정돈 (눈썹 보호)</span><span class="slider-val" id="valSmooth">35</span></div>
-          <input type="range" id="slSmooth" min="0" max="100" value="35">
+          <div class="slider-head"><span>피부 결 정돈 (눈썹 보호)</span><span class="slider-val" id="valSmooth">52</span></div>
+          <input type="range" id="slSmooth" min="0" max="100" value="52">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>립·블러셔 생기</span><span class="slider-val" id="valBlush">35</span></div>
-          <input type="range" id="slBlush" min="0" max="100" value="35">
+          <div class="slider-head"><span>립·블러셔 생기</span><span class="slider-val" id="valBlush">45</span></div>
+          <input type="range" id="slBlush" min="0" max="100" value="45">
         </div>
         <div class="slider-row">
-          <div class="slider-head"><span>붉은기(홍조) 정돈</span><span class="slider-val" id="valDeRed">45</span></div>
-          <input type="range" id="slDeRed" min="0" max="100" value="45">
+          <div class="slider-head"><span>붉은기(홍조) 정돈</span><span class="slider-val" id="valDeRed">55</span></div>
+          <input type="range" id="slDeRed" min="0" max="100" value="55">
         </div>
       </div>
 
@@ -452,18 +467,22 @@
       <strong style="font-size:16px;">보정 완료! 저장하기</strong>
       <button id="closeModalBtn" type="button" style="border:1px solid var(--border); background:var(--surface-2); color:var(--text); border-radius:999px; padding:5px 11px; font-size:12px; font-weight:600; cursor:pointer;">닫기</button>
     </div>
-    <div style="font-size:13px; color:var(--text-sub); line-height:1.45;">아래 이미지를 <b>길게 눌러 '사진에 저장'</b>하거나, 아래 버튼을 눌러 파일로 저장하세요.<br><span style="font-size:12px;">카톡 내 브라우저라면 다른 브라우저(사파리·크롬)로 열면 더 안정적입니다.</span></div>
+    <div style="font-size:13px; color:var(--text-sub); line-height:1.45;">아래 이미지를 <b>길게 눌러 '사진에 저장'</b>하거나, 아래 버튼을 눌러 파일로 저장하세요.<br><span style="font-size:12px;">카톡 내 브라우저라면 다른 브라우저(사파리·크롬)로 열면 저장이 더 안정적입니다.</span></div>
     <img id="resultImg" alt="보정된 이미지" style="width:100%; max-height:48vh; object-fit:contain; border-radius:12px; background:#111; display:block;" />
     <a id="directSaveLink" class="btn-save" style="text-decoration:none; text-align:center;" download="minnot_retouched.jpg">파일로 저장 · 공유하기</a>
+    <div id="multiResults" style="display:none; flex-direction:column; gap:12px;"></div>
   </div>
 </div>
 
 <script>
 (() => {
   const PRESETS = {
-    roseCream:   { pink: 65, deYellow: 60, bright: 50, smooth: 35, blush: 35, deRed: 45 },
-    clearPink:   { pink: 80, deYellow: 75, bright: 62, smooth: 40, blush: 42, deRed: 55 },
-    softNatural: { pink: 42, deYellow: 40, bright: 40, smooth: 25, blush: 22, deRed: 35 }
+    roseCream:   { pink: 68, deYellow: 65, bright: 62, smooth: 52, blush: 45, deRed: 55 },
+    clearPink:   { pink: 80, deYellow: 75, bright: 68, smooth: 55, blush: 48, deRed: 60 },
+    softNatural: { pink: 45, deYellow: 45, bright: 48, smooth: 35, blush: 28, deRed: 40 },
+    menClean:    { pink: 0, deYellow: 60, bright: 55, smooth: 55, blush: 0, deRed: 55 },
+    velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
+    velvetRose:  { pink: 75, deYellow: 75, bright: 66, smooth: 42, blush: 62, deRed: 45 }
   };
 
   const LS_KEY = 'minnot_photo_tone_settings_v1';
@@ -502,9 +521,13 @@
 
   let sourceImg = null;
   let previewSrcCanvas = document.createElement('canvas');
+  let photoItems = [];
+  let activePhotoIdx = 0;
+  let multiBlobUrls = [];
   let ratioMode = 'orig';
   let activePreset = 'roseCream';
   let showOriginal = false;
+  let skinBrightBoost = false;
 
   // Load saved settings
   try {
@@ -660,13 +683,30 @@
     const blushAmt = Number(slBlush.value) / 100;
     const deRedAmt = Number(slDeRed.value) / 100;
 
-    // Precompute 256-entry LUT (eliminates millions of Math.pow/tanh calls)
-    const gamma = 1.0 - brightAmt * 0.22;
-    const lut = buildToneLUT(gamma);
-    // Warm creamy rose-pink grading (matches LAB L+3, A+3.5, B-3.2 without cold gray/blue cast)
-    const rDelta = pinkAmt * 7.5 + brightAmt * 2.0;
-    const gDelta = pinkAmt * 1.0 - deYellowAmt * 1.2 + brightAmt * 1.5;
-    const bDelta = deYellowAmt * 2.5 - pinkAmt * 1.8;
+    const isPeach = (activePreset === 'velvetPeach' || activePreset === 'velvetRose');
+    const isRose = (activePreset === 'velvetRose');
+    let lut, rDelta, gDelta, bDelta;
+    if (isPeach) {
+      const gamma = 1.0 - brightAmt * (isRose ? 0.19 : 0.17);
+      const lift = (isRose ? 7 : 6) + brightAmt * (isRose ? 15 : 14);
+      const scaleOut = 255 - lift;
+      lut = new Uint8ClampedArray(256);
+      for (let v = 0; v < 256; v++) {
+        const n = Math.pow(v / 255, gamma) * scaleOut + lift;
+        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+      }
+      rDelta = isRose ? (pinkAmt * 11.5) : (pinkAmt * 13.0);
+      gDelta = isRose ? (pinkAmt * 1.5)  : (pinkAmt * 2.2);
+      bDelta = isRose ? (pinkAmt * 8.5)  : (pinkAmt * 5.2);
+    } else {
+      // Precompute 256-entry LUT (eliminates millions of Math.pow/tanh calls)
+      const gamma = 1.0 - brightAmt * 0.22;
+      lut = buildToneLUT(gamma);
+      // Warm creamy rose-pink grading (matches LAB L+3, A+3.5, B-3.2 without cold gray/blue cast)
+      rDelta = pinkAmt * 7.5 + brightAmt * 2.0;
+      gDelta = pinkAmt * 1.0 - deYellowAmt * 1.2 + brightAmt * 1.5;
+      bDelta = deYellowAmt * 2.5 - pinkAmt * 1.8;
+    }
 
     const nPixels = cw * ch;
     const toned = new Uint8ClampedArray(nPixels * 4);
@@ -684,50 +724,69 @@
         if (w < 0) w = 0;
         else if (w > 1) w = 1;
 
-        r += rDelta * w;
-        g += gDelta * w;
-        b += bDelta * w;
+        if (pinkAmt <= 0.05 && blushAmt <= 0.02) {
+          // Neutralize BOTH red & yellow cleanly without olive/orange cast
+          const desat = (0.14 + deRedAmt * 0.22) * w;
+          r += (lum - r) * desat + 1.5 * w;
+          g += (lum - g) * desat + 1.5 * w;
+          b += (lum - b) * desat + (deYellowAmt * 9.0) * w;
+        } else {
+          r += rDelta * w;
+          g += gDelta * w;
+          b += bDelta * w;
 
-        // Subtle lip & blush tint (strictly lower-mid face so glabella/nose-bridge never get tinted)
-        if (blushAmt > 0.01 && lum > 55 && lum < 235) {
-          const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-          const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-          const yNorm = y / ch;
-          // Lip tint ONLY in lower half (yNorm > 0.52)
-          if (yNorm > 0.52 && cr >= 146 && cr <= 185 && cb >= 85 && cb <= 132 && (r - g) > 16) {
-            const lipW = Math.min(1, (cr - 146) / 20) * blushAmt;
-            r += 9.0 * lipW;
-            g -= 3.8 * lipW;
-            b -= 0.8 * lipW;
-          } else if (yNorm > 0.42 && yNorm < 0.72 && cr >= 132 && cr <= 170 && cb >= 78 && cb <= 126) {
-            // Very soft cheek blush glow only in mid-lower cheek band
-            const nx = (x / cw - 0.50) / 0.26;
-            const nyCheek = (yNorm - 0.56) / 0.14;
-            const dist2 = nx * nx + nyCheek * nyCheek;
-            if (dist2 < 1.6) {
-              const cheekW = Math.exp(-dist2 * 1.4) * blushAmt;
-              r += 5.0 * cheekW;
-              g -= 1.0 * cheekW;
-              b -= 0.6 * cheekW;
+          // Subtle lip & blush tint (strictly lower-mid face so glabella/nose-bridge never get tinted)
+          if (blushAmt > 0.01 && lum > 55 && lum < 235) {
+            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+            const yNorm = y / ch;
+            if (yNorm > 0.52 && cr >= 146 && cr <= 185 && cb >= 85 && cb <= 132 && (r - g) > 16) {
+              const lipW = Math.min(1, (cr - 146) / 20) * blushAmt;
+              r += 9.0 * lipW;
+              g -= 3.8 * lipW;
+              b -= 0.8 * lipW;
+            } else if (yNorm > 0.42 && yNorm < 0.72 && cr >= 132 && cr <= 170 && cb >= 78 && cb <= 126) {
+              const nx = (x / cw - 0.50) / 0.26;
+              const nyCheek = (yNorm - 0.56) / 0.14;
+              const dist2 = nx * nx + nyCheek * nyCheek;
+              if (dist2 < 1.6) {
+                const cheekW = Math.exp(-dist2 * 1.4) * blushAmt;
+                r += 5.0 * cheekW;
+                g -= 1.0 * cheekW;
+                b -= 0.6 * cheekW;
+              }
+            }
+          }
+
+          // Smoothstep redness reduction (no hard cutoff band on wider redness/textured skin)
+          if (deRedAmt > 0.01 && lum > 65 && lum < 242) {
+            const rgDiff = r - g;
+            if (rgDiff > 20) {
+              const cbR = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+              const crR = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+              const yNorm = y / ch;
+              const isLip = (yNorm > 0.52 && crR > 152 && lum < 145);
+              if (!isLip && crR >= 134 && cbR >= 76 && cbR <= 134) {
+                let t = (rgDiff - 20) / 18;
+                if (t > 1) t = 1;
+                const smoothT = t * t * (3 - 2 * t);
+                const excess = smoothT * Math.min(28, rgDiff - 20) * deRedAmt;
+                r -= excess * 0.16;
+                g += excess * 0.10;
+                b += excess * 0.30;
+              }
             }
           }
         }
 
-        // Targeted redness/flushing reduction AFTER blush: ONLY hit true redness spikes (r - g > 28)
-        // and lift G+B gently so skin stays bright creamy-neutral instead of dull olive
-        if (deRedAmt > 0.01 && lum > 65 && lum < 240) {
-          const rgDiff = r - g;
-          if (rgDiff > 28) {
-            const cbR = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
-            const crR = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-            const yNorm = y / ch;
-            const isLip = (yNorm > 0.52 && crR > 152 && lum < 145);
-            if (!isLip && crR >= 140 && cbR >= 76 && cbR <= 132) {
-              const excess = Math.min(35, rgDiff - 28) * deRedAmt;
-              r -= excess * 0.35;
-              g += excess * 0.35;
-              b += excess * 0.28;
-            }
+        if (skinBrightBoost) {
+          const cbB = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+          const crB = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+          if (crB >= 128 && crB <= 180 && cbB >= 74 && cbB <= 134 && lum > 55) {
+            const liftB = 16 * (1 - lum / 295);
+            r += liftB * 1.02;
+            g += liftB;
+            b += liftB * 0.98;
           }
         }
 
@@ -738,38 +797,50 @@
       }
     }
 
-    // Fast edge-aware skin smoothing using single-pass box blur + simple detail boost
+    // Fast edge-aware skin smoothing using single-pass box blur + crisp detail boost for velvetPeach
     if (smoothAmt > 0.01) {
-      const radius = isFullRes ? Math.max(3, Math.round(cw / 260)) : 3;
+      const radius = isPeach ? (isFullRes ? Math.max(2, Math.round(cw / 360)) : 2) : (isFullRes ? Math.max(3, Math.round(cw / 260)) : 3);
       const blurred = fastBlurRGB(toned, cw, ch, radius);
-      const sFactor = smoothAmt * 0.58;
+      const sFactor = isPeach ? (smoothAmt * 0.24) : (smoothAmt * 0.38);
 
       for (let y = 0; y < ch; y++) {
         const yNext = y < ch - 1 ? y + 1 : y;
+        const yPrev = y > 0 ? y - 1 : 0;
         for (let x = 0; x < cw; x++) {
           const i = (y * cw + x) * 4;
-          const r = toned[i], g = toned[i + 1], b = toned[i + 2];
+          let r = toned[i], g = toned[i + 1], b = toned[i + 2];
 
           const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
           const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-          if (cr >= 131 && cr <= 176 && cb >= 76 && cb <= 129) {
-            const xNext = x < cw - 1 ? x + 1 : x;
-            const iR = (y * cw + xNext) * 4;
-            const iD = (yNext * cw + x) * 4;
+          const xNext = x < cw - 1 ? x + 1 : x;
+          const xPrev = x > 0 ? x - 1 : 0;
+          const iR = (y * cw + xNext) * 4;
+          const iD = (yNext * cw + x) * 4;
+
+          if (cr >= 128 && cr <= 180 && cb >= 74 && cb <= 134) {
             const lum0 = 0.3 * r + 0.59 * g + 0.11 * b;
             const lumR = 0.3 * toned[iR] + 0.59 * toned[iR + 1] + 0.11 * toned[iR + 2];
             const lumD = 0.3 * toned[iD] + 0.59 * toned[iD + 1] + 0.11 * toned[iD + 2];
-            let edge = (Math.abs(lum0 - lumR) + Math.abs(lum0 - lumD)) / 24;
+            let edge = (Math.abs(lum0 - lumR) + Math.abs(lum0 - lumD)) / (isPeach ? 22 : 32);
             if (edge > 1) edge = 1;
 
             const blend = (1 - edge) * sFactor;
             const invBlend = 1 - blend;
-            d[i]     = r * invBlend + blurred[i] * blend;
-            d[i + 1] = g * invBlend + blurred[i + 1] * blend;
-            d[i + 2] = b * invBlend + blurred[i + 2] * blend;
-          } else {
-            d[i] = r; d[i + 1] = g; d[i + 2] = b;
+            r = r * invBlend + blurred[i] * blend;
+            g = g * invBlend + blurred[i + 1] * blend;
+            b = b * invBlend + blurred[i + 2] * blend;
           }
+
+          const iL = (y * cw + xPrev) * 4;
+          const iU = (yPrev * cw + x) * 4;
+          const sh = isPeach ? 0.55 : 0.35;
+          r += (toned[i] * 4 - toned[iL] - toned[iR] - toned[iU] - toned[iD]) * sh * 0.25;
+          g += (toned[i + 1] * 4 - toned[iL + 1] - toned[iR + 1] - toned[iU + 1] - toned[iD + 1]) * sh * 0.25;
+          b += (toned[i + 2] * 4 - toned[iL + 2] - toned[iR + 2] - toned[iU + 2] - toned[iD + 2]) * sh * 0.25;
+
+          d[i]     = r < 0 ? 0 : (r > 255 ? 255 : r);
+          d[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+          d[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
         }
       }
     } else {
@@ -785,34 +856,73 @@
     processCanvas(previewSrcCanvas, previewCanvas, false);
   }
 
-  function loadImageFile(file) {
-    if (!file) return;
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      sourceImg = img;
-      // Build scaled preview canvas (max 720px) for instant slider feedback
-      const maxDim = 720;
-      let pw = img.naturalWidth, ph = img.naturalHeight;
-      if (Math.max(pw, ph) > maxDim) {
-        const s = maxDim / Math.max(pw, ph);
-        pw = Math.round(pw * s);
-        ph = Math.round(ph * s);
-      }
-      previewSrcCanvas.width = pw;
-      previewSrcCanvas.height = ph;
-      previewSrcCanvas.getContext('2d').drawImage(img, 0, 0, pw, ph);
+  const thumbStrip = document.getElementById('thumbStrip');
+  const multiResults = document.getElementById('multiResults');
 
-      dropZone.classList.add('has-image');
-      emptyState.style.display = 'none';
-      stageBar.classList.add('visible');
-      saveBtn.disabled = false;
-      topSaveBtn.disabled = false;
-      statusMsg.textContent = `원본 해상도 ${img.naturalWidth} × ${img.naturalHeight}`;
-      renderPreview();
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
+  function selectPhoto(idx) {
+    if (idx < 0 || idx >= photoItems.length) return;
+    activePhotoIdx = idx;
+    const item = photoItems[idx];
+    sourceImg = item.img;
+    previewSrcCanvas = item.previewSrcCanvas;
+    dropZone.classList.add('has-image');
+    emptyState.style.display = 'none';
+    stageBar.classList.add('visible');
+    saveBtn.disabled = false;
+    topSaveBtn.disabled = false;
+    saveBtn.textContent = photoItems.length > 1 ? `전체 ${photoItems.length}장 저장` : '원본 화질로 저장';
+    Array.from(thumbStrip.children).forEach((el, i) => {
+      el.style.borderColor = i === idx ? 'var(--accent)' : 'var(--border)';
+      el.style.opacity = i === idx ? '1' : '0.7';
+    });
+    renderPreview();
+  }
+
+  function loadImageFiles(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && f.type.startsWith('image/'));
+    if (!files.length) return;
+    photoItems = [];
+    thumbStrip.innerHTML = '';
+    thumbStrip.style.display = files.length > 1 ? 'flex' : 'none';
+    statusMsg.textContent = files.length > 1 ? `${files.length}장 불러오는 중...` : '';
+
+    let loadedCount = 0;
+    files.forEach((file, idx) => {
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 720;
+        let pw = img.naturalWidth, ph = img.naturalHeight;
+        if (Math.max(pw, ph) > maxDim) {
+          const s = maxDim / Math.max(pw, ph);
+          pw = Math.round(pw * s);
+          ph = Math.round(ph * s);
+        }
+        const pCanvas = document.createElement('canvas');
+        pCanvas.width = pw;
+        pCanvas.height = ph;
+        pCanvas.getContext('2d').drawImage(img, 0, 0, pw, ph);
+
+        photoItems[idx] = { img, previewSrcCanvas: pCanvas };
+
+        if (files.length > 1) {
+          const thumb = document.createElement('img');
+          thumb.src = url;
+          thumb.style.cssText = 'width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid var(--border);flex:0 0 auto;cursor:pointer;';
+          thumb.addEventListener('click', () => selectPhoto(idx));
+          thumbStrip.appendChild(thumb);
+        }
+
+        loadedCount++;
+        if (idx === 0) selectPhoto(0);
+        if (loadedCount === files.length) {
+          statusMsg.textContent = files.length > 1
+            ? `${files.length}장 준비 완료! 썸네일을 눌러 한 장씩 확인할 수 있어요.`
+            : `원본 해상도 ${img.naturalWidth} × ${img.naturalHeight}`;
+        }
+      };
+      img.src = url;
+    });
   }
 
   pickBtn.addEventListener('click', () => fileInput.click());
@@ -820,8 +930,8 @@
     if (!sourceImg) fileInput.click();
   });
   fileInput.addEventListener('change', (e) => {
-    if (e.target.files && e.target.files[0]) {
-      loadImageFile(e.target.files[0]);
+    if (e.target.files && e.target.files.length) {
+      loadImageFiles(e.target.files);
       fileInput.value = '';
     }
   });
@@ -865,6 +975,13 @@
     showOriginal = v;
     renderPreview();
   };
+  const skinBrightBtn = document.getElementById('skinBrightBtn');
+  skinBrightBtn.addEventListener('click', () => {
+    skinBrightBoost = !skinBrightBoost;
+    skinBrightBtn.classList.toggle('active', skinBrightBoost);
+    if (sourceImg) renderPreview();
+  });
+
   compareBtn.addEventListener('pointerdown', () => setOrig(true));
   compareBtn.addEventListener('pointerup', () => setOrig(false));
   compareBtn.addEventListener('pointerleave', () => setOrig(false));
@@ -895,45 +1012,83 @@
     return new Blob([u8], { type: mime });
   }
 
+  function renderFullItem(imgObj) {
+    const fullSrc = document.createElement('canvas');
+    const maxExport = 2048;
+    let fw = imgObj.naturalWidth, fh = imgObj.naturalHeight;
+    if (Math.max(fw, fh) > maxExport) {
+      const sc = maxExport / Math.max(fw, fh);
+      fw = Math.round(fw * sc);
+      fh = Math.round(fh * sc);
+    }
+    fullSrc.width = fw;
+    fullSrc.height = fh;
+    fullSrc.getContext('2d').drawImage(imgObj, 0, 0, fw, fh);
+
+    const fullOut = document.createElement('canvas');
+    const wasOrig = showOriginal;
+    showOriginal = false;
+    processCanvas(fullSrc, fullOut, true);
+    showOriginal = wasOrig;
+    return fullOut.toDataURL('image/jpeg', 0.96);
+  }
+
   function handleSave() {
     if (!sourceImg) return;
     try {
-      const fullSrc = document.createElement('canvas');
-      const maxExport = 2048;
-      let fw = sourceImg.naturalWidth, fh = sourceImg.naturalHeight;
-      if (Math.max(fw, fh) > maxExport) {
-        const sc = maxExport / Math.max(fw, fh);
-        fw = Math.round(fw * sc);
-        fh = Math.round(fh * sc);
+      multiBlobUrls.forEach(u => URL.revokeObjectURL(u));
+      multiBlobUrls = [];
+      multiResults.innerHTML = '';
+
+      if (photoItems.length <= 1) {
+        resultImg.style.display = 'block';
+        directSaveLink.style.display = 'block';
+        multiResults.style.display = 'none';
+
+        const dataUrl = renderFullItem(sourceImg);
+        const blob = dataURLtoBlob(dataUrl);
+        if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
+        lastBlobUrl = URL.createObjectURL(blob);
+
+        const filename = `minnot_pinkcream_${Date.now()}.jpg`;
+        directSaveLink.href = lastBlobUrl;
+        directSaveLink.download = filename;
+        resultImg.src = dataUrl;
+        saveModal.style.display = 'flex';
+        statusMsg.textContent = '보정 완료! 이미지를 길게 누르거나 파일로 저장해 주세요.';
+      } else {
+        resultImg.style.display = 'none';
+        directSaveLink.style.display = 'none';
+        multiResults.style.display = 'flex';
+
+        photoItems.forEach((item, idx) => {
+          if (!item || !item.img) return;
+          const dataUrl = renderFullItem(item.img);
+          const blob = dataURLtoBlob(dataUrl);
+          const bUrl = URL.createObjectURL(blob);
+          multiBlobUrls.push(bUrl);
+
+          const card = document.createElement('div');
+          card.style.cssText = 'border:1px solid var(--border);border-radius:14px;padding:10px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px;';
+
+          const im = document.createElement('img');
+          im.src = dataUrl;
+          im.style.cssText = 'width:100%;max-height:36vh;object-fit:contain;border-radius:10px;background:#111;';
+
+          const a = document.createElement('a');
+          a.href = bUrl;
+          a.download = `minnot_pinkcream_${idx + 1}.jpg`;
+          a.className = 'btn-save';
+          a.style.cssText = 'text-decoration:none;text-align:center;padding:10px;font-size:13px;';
+          a.textContent = `${idx + 1}번 사진 저장하기`;
+
+          card.appendChild(im);
+          card.appendChild(a);
+          multiResults.appendChild(card);
+        });
+        saveModal.style.display = 'flex';
+        statusMsg.textContent = `${photoItems.length}장 보정 완료! 이미지를 길게 누르거나 저장 버튼을 눌러 주세요.`;
       }
-      fullSrc.width = fw;
-      fullSrc.height = fh;
-      fullSrc.getContext('2d').drawImage(sourceImg, 0, 0, fw, fh);
-
-      const fullOut = document.createElement('canvas');
-      const wasOrig = showOriginal;
-      showOriginal = false;
-      processCanvas(fullSrc, fullOut, true);
-      showOriginal = wasOrig;
-
-      const dataUrl = fullOut.toDataURL('image/jpeg', 0.96);
-      const blob = dataURLtoBlob(dataUrl);
-      if (lastBlobUrl) URL.revokeObjectURL(lastBlobUrl);
-      lastBlobUrl = URL.createObjectURL(blob);
-
-      const filename = `minnot_pinkcream_${Date.now()}.jpg`;
-      directSaveLink.href = lastBlobUrl;
-      directSaveLink.download = filename;
-      resultImg.src = dataUrl;
-      saveModal.style.display = 'flex';
-
-      const a = document.createElement('a');
-      a.href = lastBlobUrl;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      statusMsg.textContent = '보정 완료! 저장 창이 열리지 않으면 팝업 이미지를 길게 눌러 저장해 주세요.';
     } catch (err) {
       statusMsg.textContent = '저장 중 오류가 났어요: ' + (err && err.message ? err.message : '알 수 없음');
     }
