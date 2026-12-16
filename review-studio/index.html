@@ -1420,22 +1420,18 @@
       });
     }
 
-    function startCompare(e) {
+    function toggleCompare() {
       if (!sourceImg) return;
-      if (e.cancelable) e.preventDefault();
-      showOriginal = true;
-      renderPreview();
+      showOriginal = !showOriginal;
+      if (!showOriginal) {
+        renderPreview();
+      } else {
+        compositePreview();
+      }
     }
-    function endCompare() {
-      if (!showOriginal) return;
-      showOriginal = false;
-      renderPreview();
-    }
-    previewCanvas.addEventListener('touchstart', startCompare, { passive: false });
-    previewCanvas.addEventListener('touchend', endCompare);
-    previewCanvas.addEventListener('touchcancel', endCompare);
-    previewCanvas.addEventListener('mousedown', startCompare);
-    window.addEventListener('mouseup', endCompare);
+    previewCanvas.addEventListener('click', toggleCompare);
+    compareBadge.style.cursor = 'pointer';
+    compareBadge.addEventListener('click', toggleCompare);
 
     // Review controls
     document.querySelectorAll('#genderChips .chip').forEach(btn => {

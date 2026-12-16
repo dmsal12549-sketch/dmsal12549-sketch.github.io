@@ -388,7 +388,7 @@
           <button class="chip" data-ratio="1:1" type="button">정방형 1:1</button>
         </div>
         <button class="chip" id="skinBrightBtn" type="button">✨ 피부 밝게</button>
-        <button class="chip" id="compareBtn" type="button">길게 눌러 원본 보기</button>
+        <button class="chip" id="compareBtn" type="button">원본 보기</button>
       </div>
     </div>
 
@@ -1099,10 +1099,19 @@
     if (sourceImg) renderPreview();
   });
 
-  compareBtn.addEventListener('pointerdown', () => setOrig(true));
-  compareBtn.addEventListener('pointerup', () => setOrig(false));
-  compareBtn.addEventListener('pointerleave', () => setOrig(false));
-  compareBtn.addEventListener('pointercancel', () => setOrig(false));
+  compareBtn.addEventListener('click', () => {
+    if (!sourceImg) return;
+    showOriginal = !showOriginal;
+    compareBtn.classList.toggle('active', showOriginal);
+    compareBtn.textContent = showOriginal ? '보정 후 보기' : '원본 보기';
+    if (!showOriginal && previewFilteredCanvas && previewFilteredCanvas.width !== previewCropCanvas.width) {
+      renderPreview();
+    } else if (!showOriginal) {
+      renderPreview();
+    } else {
+      compositePreview();
+    }
+  });
 
   resetBtn.addEventListener('click', () => {
     activePresets = ['roseCream'];
