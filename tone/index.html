@@ -957,6 +957,55 @@
   const thumbStrip = document.getElementById('thumbStrip');
   const multiResults = document.getElementById('multiResults');
 
+  function renderThumbStrip() {
+    thumbStrip.innerHTML = '';
+    thumbStrip.style.display = photoItems.length > 0 ? 'flex' : 'none';
+    photoItems.forEach((item, i) => {
+      if (!item) return;
+      const box = document.createElement('div');
+      box.style.cssText = 'position:relative;flex:0 0 auto;';
+
+      const thumb = document.createElement('img');
+      thumb.src = item.thumbUrl;
+      thumb.style.cssText = `width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid ${i === activePhotoIdx ? 'var(--accent)' : 'var(--border)'};opacity:${i === activePhotoIdx ? '1' : '0.72'};cursor:pointer;display:block;`;
+      thumb.addEventListener('click', () => selectPhoto(i));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.textContent = '✕';
+      delBtn.setAttribute('aria-label', '사진 삭제');
+      delBtn.style.cssText = 'position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:999px;border:none;background:rgba(28,22,24,0.86);color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;padding:0;cursor:pointer;';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        removePhoto(i);
+      });
+
+      box.appendChild(thumb);
+      box.appendChild(delBtn);
+      thumbStrip.appendChild(box);
+    });
+  }
+
+  function removePhoto(idx) {
+    if (idx < 0 || idx >= photoItems.length) return;
+    const removed = photoItems.splice(idx, 1)[0];
+    if (removed && removed.thumbUrl) URL.revokeObjectURL(removed.thumbUrl);
+    if (photoItems.length === 0) {
+      sourceImg = null;
+      previewSrcCanvas = null;
+      dropZone.classList.remove('has-image');
+      emptyState.style.display = '';
+      stageBar.classList.remove('visible');
+      saveBtn.disabled = true;
+      topSaveBtn.disabled = true;
+      saveBtn.textContent = '원본 화질로 저장';
+      statusMsg.textContent = '';
+      renderThumbStrip();
+      return;
+    }
+    selectPhoto(Math.min(idx, photoItems.length - 1));
+  }
+
   function selectPhoto(idx) {
     if (idx < 0 || idx >= photoItems.length) return;
     activePhotoIdx = idx;
@@ -969,19 +1018,17 @@
     saveBtn.disabled = false;
     topSaveBtn.disabled = false;
     saveBtn.textContent = photoItems.length > 1 ? `전체 ${photoItems.length}장 저장` : '원본 화질로 저장';
-    Array.from(thumbStrip.children).forEach((el, i) => {
-      el.style.borderColor = i === idx ? 'var(--accent)' : 'var(--border)';
-      el.style.opacity = i === idx ? '1' : '0.7';
-    });
+    renderThumbStrip();
     renderPreview();
   }
 
   function loadImageFiles(fileList) {
     const files = Array.from(fileList || []).filter(f => f && f.type.startsWith('image/'));
     if (!files.length) return;
+    photoItems.forEach(it => { if (it && it.thumbUrl) URL.revokeObjectURL(it.thumbUrl); });
     photoItems = [];
     thumbStrip.innerHTML = '';
-    thumbStrip.style.display = files.length > 1 ? 'flex' : 'none';
+    thumbStrip.style.display = 'flex';
     statusMsg.textContent = files.length > 1 ? `${files.length}장 불러오는 중...` : '';
 
     let loadedCount = 0;
@@ -1001,21 +1048,14 @@
         pCanvas.height = ph;
         pCanvas.getContext('2d').drawImage(img, 0, 0, pw, ph);
 
-        photoItems[idx] = { img, previewSrcCanvas: pCanvas };
-
-        if (files.length > 1) {
-          const thumb = document.createElement('img');
-          thumb.src = url;
-          thumb.style.cssText = 'width:52px;height:52px;object-fit:cover;border-radius:10px;border:2px solid var(--border);flex:0 0 auto;cursor:pointer;';
-          thumb.addEventListener('click', () => selectPhoto(idx));
-          thumbStrip.appendChild(thumb);
-        }
+        photoItems[idx] = { img, previewSrcCanvas: pCanvas, thumbUrl: url };
 
         loadedCount++;
         if (idx === 0) selectPhoto(0);
         if (loadedCount === files.length) {
+          renderThumbStrip();
           statusMsg.textContent = files.length > 1
-            ? `${files.length}장 준비 완료! 썸네일을 눌러 한 장씩 확인할 수 있어요.`
+            ? `${files.length}장 준비 완료! 썸네일을 눌러 확인하거나 ✕로 뺄 수 있어요.`
             : `원본 해상도 ${img.naturalWidth} × ${img.naturalHeight}`;
         }
       };
@@ -1140,7 +1180,7 @@
 
   function renderFullItem(imgObj) {
     const fullSrc = document.createElement('canvas');
-    const maxExport = 2048;
+    const maxExport = 1440;
     let fw = imgObj.naturalWidth, fh = imgObj.naturalHeight;
     if (Math.max(fw, fh) > maxExport) {
       const sc = maxExport / Math.max(fw, fh);
@@ -1186,9 +1226,18 @@
         resultImg.style.display = 'none';
         directSaveLink.style.display = 'none';
         multiResults.style.display = 'flex';
+        saveModal.style.display = 'flex';
 
-        photoItems.forEach((item, idx) => {
-          if (!item || !item.img) return;
+        const validItems = photoItems.filter(it => it && it.img);
+        let i = 0;
+        function processNext() {
+          if (i >= validItems.length) {
+            statusMsg.textContent = `${validItems.length}장 보정 완료! 이미지를 길게 누르거나 저장 버튼을 눌러 주세요.`;
+            return;
+          }
+          const idx = i;
+          const item = validItems[idx];
+          statusMsg.textContent = `보정 중... (${idx + 1}/${validItems.length})`;
           const dataUrl = renderFullItem(item.img);
           const blob = dataURLtoBlob(dataUrl);
           const bUrl = URL.createObjectURL(blob);
@@ -1211,9 +1260,10 @@
           card.appendChild(im);
           card.appendChild(a);
           multiResults.appendChild(card);
-        });
-        saveModal.style.display = 'flex';
-        statusMsg.textContent = `${photoItems.length}장 보정 완료! 이미지를 길게 누르거나 저장 버튼을 눌러 주세요.`;
+          i++;
+          setTimeout(processNext, 10);
+        }
+        setTimeout(processNext, 10);
       }
     } catch (err) {
       statusMsg.textContent = '저장 중 오류가 났어요: ' + (err && err.message ? err.message : '알 수 없음');
