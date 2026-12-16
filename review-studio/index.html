@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>민낯뷰티 · 리뷰 사진 & 멘트</title>
+  <style>
+    :root {
+      --bg: #fcf8f7;
+      --surface: #ffffff;
+      --surface-alt: #f7efed;
+      --text: #2a2122;
+      --text-muted: #7c6b6d;
+      --accent: #c96f7b;
+      --accent-soft: #fae9eb;
+      --accent-text: #ffffff;
+      --border: #eddde0;
+      --shadow: 0 2px 14px rgba(130, 74, 84, 0.06);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #171314;
+        --surface: #221c1d;
+        --surface-alt: #2b2325;
+        --text: #f5ecee;
+        --text-muted: #b39fa3;
+        --accent: #e08d98;
+        --accent-soft: #382529;
+        --accent-text: #171314;
+        --border: #3a2d30;
+        --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+      line-height: 1.5;
+      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+    }
+
+    .wrap {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px 14px 0;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .header-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+    }
+
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 1px 0 0;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions { display: flex; gap: 6px; }
+
+    .btn-pill {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-pill.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-pill:disabled { opacity: 0.4; cursor: default; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .upload-box {
+      position: relative;
+      border: 1.5px dashed var(--border);
+      background: var(--surface-alt);
+      border-radius: 14px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .upload-box.has-image {
+      border: none;
+      background: #141011;
+      min-height: auto;
+      cursor: default;
+    }
+
+    .upload-placeholder { padding: 26px 18px; }
+    .upload-icon { font-size: 30px; margin-bottom: 6px; }
+    .upload-title { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+    .upload-desc { font-size: 12.5px; color: var(--text-muted); }
+
+    canvas#previewCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: 50vh;
+      width: auto;
+      height: auto;
+      margin: 0 auto;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .badge-compare {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(20, 16, 17, 0.72);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip {
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .preset-btn {
+      background: var(--surface-alt);
+      border: 1.5px solid transparent;
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-tune {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sliders-wrap {
+      display: none;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .sliders-wrap.open { display: block; }
+
+    .slider-row { margin-bottom: 11px; }
+    .slider-row:last-child { margin-bottom: 0; }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .slider-val {
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    /* Review Section */
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin: 8px 0 5px;
+    }
+
+    .review-box {
+      width: 100%;
+      min-height: 122px;
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn-action {
+      border-radius: 12px;
+      padding: 12px 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    .btn-action.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+
+    .btn-save-full {
+      width: 100%;
+      margin-top: 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      border: none;
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save-full:disabled { opacity: 0.45; cursor: default; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 11, 12, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface);
+      border-radius: 20px;
+      max-width: 440px;
+      width: 100%;
+      padding: 16px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+    .modal-title { font-size: 15px; font-weight: 700; margin: 0 0 4px; }
+    .modal-desc { font-size: 12.5px; color: var(--text-muted); margin: 0 0 12px; }
+    .modal-note { display: inline-block; margin-top: 7px; font-size: 11.5px; line-height: 1.5; word-break: keep-all; }
+    .modal-img {
+      max-width: 100%;
+      max-height: 55vh;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: block;
+      margin: 0 auto 12px;
+    }
+    .modal-btns { display: flex; gap: 8px; }
+    .modal-btn {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+      text-align: center;
+      border: none;
+      cursor: pointer;
+    }
+    .modal-btn.close { background: var(--surface-alt); color: var(--text); }
+    .modal-btn.dl { background: var(--accent); color: var(--accent-text); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(24px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(16px);
+      background: rgba(35, 27, 29, 0.92);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    input[type="file"] { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="header">
+      <div>
+        <div class="header-sub">MINNOT BEAUTY INCHEON</div>
+        <h1 class="header-title">리뷰 사진 & 멘트</h1>
+      </div>
+      <div class="header-actions">
+        <button class="btn-pill" id="btnPickTop">사진 고르기</button>
+        <button class="btn-pill primary" id="btnSaveTop" disabled>사진 저장</button>
+      </div>
+    </div>
+
+    <input type="file" id="fileInput" accept="image/*" />
+
+    <!-- 1. 사진 보정 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">1. 시술 직후 사진 보정</span>
+        <span style="font-size:11.5px;color:var(--text-muted);" id="sizeHint">사진을 넣으면 자동 보정돼요</span>
+      </div>
+
+      <div class="upload-box" id="uploadBox">
+        <div class="upload-placeholder" id="emptyState">
+          <div class="upload-icon">📸</div>
+          <div class="upload-title">고객 시술 사진 넣기</div>
+          <div class="upload-desc">넣자마자 화사한 핑크-크림 톤 보정 +<br>아래 리뷰 멘트도 함께 완성돼요</div>
+        </div>
+        <canvas id="previewCanvas" style="display:none;"></canvas>
+        <span class="badge-compare" id="compareBadge" style="display:none;">보정 후</span>
+      </div>
+
+      <div class="preview-toolbar">
+        <div class="chip-row">
+          <button class="chip active" data-ratio="orig">원본 비율</button>
+          <button class="chip" data-ratio="3:4">3:4</button>
+          <button class="chip" data-ratio="1:1">1:1</button>
+        </div>
+        <span style="font-size:11.5px;color:var(--text-muted);">사진 길게 눌러 원본 비교</span>
+      </div>
+
+      <div class="preset-row">
+        <button class="preset-btn active" data-preset="roseCream">로즈 크림</button>
+        <button class="preset-btn" data-preset="clearPink">맑은 핑크</button>
+        <button class="preset-btn" data-preset="softNatural">내추럴</button>
+      </div>
+
+      <button class="toggle-tune" id="btnToggleTune">세부 톤 조절 열기 ▾</button>
+
+      <div class="sliders-wrap" id="slidersWrap">
+        <div class="slider-row">
+          <div class="slider-head"><span>핑크 생기</span><span class="slider-val" id="valPink">65</span></div>
+          <input type="range" id="slPink" min="0" max="100" value="65">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>노란기 빼기</span><span class="slider-val" id="valDeYellow">60</span></div>
+          <input type="range" id="slDeYellow" min="0" max="100" value="60">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>화사한 밝기</span><span class="slider-val" id="valBright">50</span></div>
+          <input type="range" id="slBright" min="0" max="100" value="50">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>피부 결 정돈 (눈썹 보호)</span><span class="slider-val" id="valSmooth">35</span></div>
+          <input type="range" id="slSmooth" min="0" max="100" value="35">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>립·블러셔 생기</span><span class="slider-val" id="valBlush">35</span></div>
+          <input type="range" id="slBlush" min="0" max="100" value="35">
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>붉은기(홍조) 정돈</span><span class="slider-val" id="valDeRed">45</span></div>
+          <input type="range" id="slDeRed" min="0" max="100" value="45">
+        </div>
+      </div>
+
+      <button class="btn-save-full" id="btnSaveMain" disabled>보정 사진 저장하기</button>
+    </div>
+
+    <!-- 2. 네이버 리뷰 멘트 -->
+    <div class="card">
+      <div class="section-head">
+        <span class="section-title">2. 네이버 리뷰 멘트 (매번 새로 생성)</span>
+        <span style="font-size:11.5px;color:var(--accent);font-weight:600;" id="toneLabel">여자 말투</span>
+      </div>
+
+      <div class="filter-label">고객 성별</div>
+      <div class="chip-row" id="genderChips">
+        <button class="chip active" data-gender="female">👩 여자 고객님</button>
+        <button class="chip" data-gender="male">👨 남자 고객님</button>
+      </div>
+
+      <div class="filter-label">시술 항목</div>
+      <div class="chip-row" id="serviceChips">
+        <button class="chip active" data-service="brow">눈썹문신</button>
+        <button class="chip" data-service="lash">속눈썹펌</button>
+        <button class="chip" data-service="combo">눈썹+펌</button>
+        <button class="chip" data-service="retouch">리터치·재방문</button>
+      </div>
+
+      <div class="filter-label">글 길이</div>
+      <div class="chip-row" id="lenChips">
+        <button class="chip" data-len="short">짧고 담백 (2~3줄)</button>
+        <button class="chip active" data-len="normal">자연스러운 후기 (4~5줄)</button>
+      </div>
+
+      <textarea class="review-box" id="reviewText" spellcheck="false"></textarea>
+
+      <div class="action-grid">
+        <button class="btn-action" id="btnReroll">🔄 다른 멘트 뽑기</button>
+        <button class="btn-action" id="btnCopyReview">📋 멘트 복사하기</button>
+      </div>
+      <button class="btn-save-full" id="btnShowQr" style="margin-top:8px;">📲 고객용 QR 띄우기</button>
+    </div>
+  </div>
+
+  <!-- QR Modal -->
+  <div class="modal-backdrop" id="qrModal">
+    <div class="modal-card">
+      <h3 class="modal-title">고객님 폰으로 스캔하세요</h3>
+      <p class="modal-desc">카메라로 QR을 찍으면 바로 복사 버튼이랑<br>네이버 리뷰 작성 화면이 열려요.</p>
+      <div style="background:#ffffff;padding:14px;border-radius:14px;display:inline-block;margin:4px auto 12px;border:1px solid var(--border);">
+        <canvas id="qrCanvas" width="240" height="240" style="display:block;width:220px;height:220px;"></canvas>
+      </div>
+      <div class="modal-btns">
+        <button class="modal-btn close" id="btnCloseQr">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Save Modal -->
+  <div class="modal-backdrop" id="saveModal">
+    <div class="modal-card">
+      <h3 class="modal-title">보정 사진이 완성됐어요</h3>
+      <p class="modal-desc">아래 이미지를 길게 눌러 '사진에 저장'하거나,<br>저장 버튼을 눌러 바로 내려받으세요.<br><span class="modal-note">카톡 내 브라우저라면 다른 브라우저(사파리·크롬)로 열면 저장이 더 안정적입니다.</span></p>
+      <img class="modal-img" id="modalImg" alt="보정 완료 사진" />
+      <div class="modal-btns">
+        <button class="modal-btn close" id="btnCloseModal">닫기</button>
+        <a class="modal-btn dl" id="modalDownloadLink" download="minnot_review.jpg">파일로 저장</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">복사했어요!</div>
+
+  <script>
+    // ---------- 1. PHOTO TONE ENGINE ----------
+    const PRESETS = {
+      roseCream:   { pink: 65, deYellow: 60, bright: 50, smooth: 35, blush: 35, deRed: 45 },
+      clearPink:   { pink: 80, deYellow: 75, bright: 62, smooth: 40, blush: 42, deRed: 55 },
+      softNatural: { pink: 42, deYellow: 40, bright: 40, smooth: 25, blush: 22, deRed: 35 }
+    };
+
+    const fileInput = document.getElementById('fileInput');
+    const uploadBox = document.getElementById('uploadBox');
+    const emptyState = document.getElementById('emptyState');
+    const previewCanvas = document.getElementById('previewCanvas');
+    const compareBadge = document.getElementById('compareBadge');
+    const sizeHint = document.getElementById('sizeHint');
+    const btnPickTop = document.getElementById('btnPickTop');
+    const btnSaveTop = document.getElementById('btnSaveTop');
+    const btnSaveMain = document.getElementById('btnSaveMain');
+    const btnToggleTune = document.getElementById('btnToggleTune');
+    const slidersWrap = document.getElementById('slidersWrap');
+
+    const saveModal = document.getElementById('saveModal');
+    const modalImg = document.getElementById('modalImg');
+    const modalDownloadLink = document.getElementById('modalDownloadLink');
+    const btnCloseModal = document.getElementById('btnCloseModal');
+
+    const slPink = document.getElementById('slPink');
+    const slDeYellow = document.getElementById('slDeYellow');
+    const slBright = document.getElementById('slBright');
+    const slSmooth = document.getElementById('slSmooth');
+    const slBlush = document.getElementById('slBlush');
+    const slDeRed = document.getElementById('slDeRed');
+
+    const valPink = document.getElementById('valPink');
+    const valDeYellow = document.getElementById('valDeYellow');
+    const valBright = document.getElementById('valBright');
+    const valSmooth = document.getElementById('valSmooth');
+    const valBlush = document.getElementById('valBlush');
+    const valDeRed = document.getElementById('valDeRed');
+
+    let sourceImg = null;
+    let previewOrigCanvas = null;
+    let ratioMode = 'orig';
+    let showOriginal = false;
+    let rafPending = false;
+    let activeModalBlobUrl = null;
+
+    function syncSliderUI() {
+      valPink.textContent = slPink.value;
+      valDeYellow.textContent = slDeYellow.value;
+      valBright.textContent = slBright.value;
+      valSmooth.textContent = slSmooth.value;
+      valBlush.textContent = slBlush.value;
+      valDeRed.textContent = slDeRed.value;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function buildCropRect(imgW, imgH, mode) {
+      let sx = 0, sy = 0, sw = imgW, sh = imgH;
+      if (mode === '3:4') {
+        const target = 3 / 4;
+        if (imgW / imgH > target) {
+          sw = Math.round(imgH * target);
+          sx = Math.round((imgW - sw) / 2);
+        } else {
+          sh = Math.round(imgW / target);
+          sy = Math.round((imgH - sh) / 2);
+        }
+      } else if (mode === '1:1') {
+        const side = Math.min(imgW, imgH);
+        sx = Math.round((imgW - side) / 2);
+        sy = Math.round((imgH - side) / 2);
+        sw = side;
+        sh = side;
+      }
+      return { sx, sy, sw, sh };
+    }
+
+    function applyPinkCreamToImageData(imgData, cw, ch) {
+      const d = imgData.data;
+      const pinkAmt = Number(slPink.value) / 100;
+      const deYellowAmt = Number(slDeYellow.value) / 100;
+      const brightAmt = Number(slBright.value) / 100;
+      const smoothAmt = Number(slSmooth.value) / 100;
+      const blushAmt = Number(slBlush.value) / 100;
+      const deRedAmt = Number(slDeRed.value) / 100;
+
+      const brightShift = brightAmt * 18;
+      const contrast = 1 + (0.04 + brightAmt * 0.06);
+      const gamma = 1 - brightAmt * 0.14;
+      const lut = new Uint8ClampedArray(256);
+      for (let v = 0; v < 256; v++) {
+        let n = (v / 255) ** gamma * 255 + brightShift;
+        n = (n - 128) * contrast + 128;
+        lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+      }
+
+      const rDelta = pinkAmt * 7.5 - deYellowAmt * 2.0;
+      const gDelta = deYellowAmt * 1.5 - pinkAmt * 3.0;
+      const bDelta = deYellowAmt * 8.0 + pinkAmt * 3.5;
+
+      const nPixels = cw * ch;
+      const toned = new Uint8ClampedArray(nPixels * 4);
+      for (let y = 0; y < ch; y++) {
+        const yNorm = y / ch;
+        for (let x = 0; x < cw; x++) {
+          const i = (y * cw + x) * 4;
+          let r = lut[d[i]];
+          let g = lut[d[i + 1]];
+          let b = lut[d[i + 2]];
+
+          const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+          let w = (lum - 35) / 130;
+          if (w < 0) w = 0;
+          else if (w > 1) w = 1;
+
+          r += rDelta * w;
+          g += gDelta * w;
+          b += bDelta * w;
+
+          if (blushAmt > 0.01 && lum > 55 && lum < 235) {
+            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+            if (yNorm > 0.52 && cr >= 146 && cr <= 185 && cb >= 85 && cb <= 132 && (r - g) > 16) {
+              const lipW = Math.min(1, (cr - 146) / 20) * blushAmt;
+              r += 9.0 * lipW;
+              g -= 3.8 * lipW;
+              b -= 0.8 * lipW;
+            } else if (yNorm > 0.42 && yNorm < 0.72 && cr >= 132 && cr <= 170 && cb >= 78 && cb <= 126) {
+              const nx = (x / cw - 0.50) / 0.26;
+              const nyCheek = (yNorm - 0.56) / 0.14;
+              const dist2 = nx * nx + nyCheek * nyCheek;
+              if (dist2 < 1.6) {
+                const cheekW = Math.exp(-dist2 * 1.4) * blushAmt;
+                r += 5.0 * cheekW;
+                g -= 1.0 * cheekW;
+                b -= 0.6 * cheekW;
+              }
+            }
+          }
+
+          if (deRedAmt > 0.01 && lum > 65 && lum < 240) {
+            const rgDiff = r - g;
+            if (rgDiff > 28) {
+              const cbR = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+              const crR = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+              const isLip = (yNorm > 0.52 && crR > 152 && lum < 145);
+              if (!isLip && crR >= 140 && cbR >= 76 && cbR <= 132) {
+                const excess = Math.min(35, rgDiff - 28) * deRedAmt;
+                r -= excess * 0.35;
+                g += excess * 0.35;
+                b += excess * 0.28;
+              }
+            }
+          }
+
+          toned[i]     = r;
+          toned[i + 1] = g;
+          toned[i + 2] = b;
+          toned[i + 3] = 255;
+        }
+      }
+
+      if (smoothAmt > 0.02) {
+        const rad = cw > 1000 ? 3 : 2;
+        const rowStride = cw * 4;
+        const hPass = new Float32Array(nPixels * 3);
+        const invSpan = 1 / (rad * 2 + 1);
+        for (let y = 0; y < ch; y++) {
+          const rowOff = y * rowStride;
+          const row3 = y * cw * 3;
+          let sumR = 0, sumG = 0, sumB = 0;
+          for (let dx = -rad; dx <= rad; dx++) {
+            const xx = dx < 0 ? 0 : (dx >= cw ? cw - 1 : dx);
+            const p = rowOff + xx * 4;
+            sumR += toned[p]; sumG += toned[p + 1]; sumB += toned[p + 2];
+          }
+          for (let x = 0; x < cw; x++) {
+            const o = row3 + x * 3;
+            hPass[o] = sumR * invSpan; hPass[o + 1] = sumG * invSpan; hPass[o + 2] = sumB * invSpan;
+            const xSub = x - rad < 0 ? 0 : x - rad;
+            const xAdd = x + rad + 1 >= cw ? cw - 1 : x + rad + 1;
+            const pSub = rowOff + xSub * 4;
+            const pAdd = rowOff + xAdd * 4;
+            sumR += toned[pAdd] - toned[pSub];
+            sumG += toned[pAdd + 1] - toned[pSub + 1];
+            sumB += toned[pAdd + 2] - toned[pSub + 2];
+          }
+        }
+
+        const blur = new Uint8ClampedArray(nPixels * 3);
+        for (let x = 0; x < cw; x++) {
+          let sumR = 0, sumG = 0, sumB = 0;
+          for (let dy = -rad; dy <= rad; dy++) {
+            const yy = dy < 0 ? 0 : (dy >= ch ? ch - 1 : dy);
+            const p = (yy * cw + x) * 3;
+            sumR += hPass[p]; sumG += hPass[p + 1]; sumB += hPass[p + 2];
+          }
+          for (let y = 0; y < ch; y++) {
+            const o = (y * cw + x) * 3;
+            blur[o] = sumR * invSpan; blur[o + 1] = sumG * invSpan; blur[o + 2] = sumB * invSpan;
+            const ySub = y - rad < 0 ? 0 : y - rad;
+            const yAdd = y + rad + 1 >= ch ? ch - 1 : y + rad + 1;
+            const pSub = (ySub * cw + x) * 3;
+            const pAdd = (yAdd * cw + x) * 3;
+            sumR += hPass[pAdd] - hPass[pSub];
+            sumG += hPass[pAdd + 1] - hPass[pSub + 1];
+            sumB += hPass[pAdd + 2] - hPass[pSub + 2];
+          }
+        }
+
+        const maxBlend = smoothAmt * 0.42;
+        for (let y = 0; y < ch; y++) {
+          const rOff = y * rowStride;
+          const rUp = (y > 0 ? y - 1 : 0) * rowStride;
+          const rDn = (y < ch - 1 ? y + 1 : ch - 1) * rowStride;
+          for (let x = 0; x < cw; x++) {
+            const x4 = x * 4;
+            const i = rOff + x4;
+            const r = toned[i], g = toned[i + 1], b = toned[i + 2];
+            const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (lum < 85) { d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255; continue; }
+
+            const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+            const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+            if (cb < 72 || cb > 136 || cr < 126 || cr > 180) {
+              d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255; continue;
+            }
+
+            const iL = rOff + (x > 0 ? x - 1 : 0) * 4;
+            const iR = rOff + (x < cw - 1 ? x + 1 : cw - 1) * 4;
+            const iU = rUp + x4;
+            const iD = rDn + x4;
+            const edge = Math.abs(toned[iR] - toned[iL]) + Math.abs(toned[iD] - toned[iU]) +
+                         Math.abs(toned[iR + 1] - toned[iL + 1]) + Math.abs(toned[iD + 1] - toned[iU + 1]);
+
+            let protect = 1 - edge / 45;
+            if (protect < 0) protect = 0;
+            const bIdx = (y * cw + x) * 3;
+            const diff = Math.abs(r - blur[bIdx]) + Math.abs(g - blur[bIdx + 1]);
+            if (diff > 36) protect = 0;
+
+            const blend = maxBlend * protect;
+            d[i]     = r + (blur[bIdx]     - r) * blend;
+            d[i + 1] = g + (blur[bIdx + 1] - g) * blend;
+            d[i + 2] = b + (blur[bIdx + 2] - b) * blend;
+            d[i + 3] = 255;
+          }
+        }
+      } else {
+        d.set(toned);
+      }
+      return imgData;
+    }
+
+    function buildPreviewBase() {
+      if (!sourceImg) return;
+      const { sx, sy, sw, sh } = buildCropRect(sourceImg.naturalWidth, sourceImg.naturalHeight, ratioMode);
+      const maxDim = 720;
+      const scale = Math.min(1, maxDim / Math.max(sw, sh));
+      const cw = Math.max(1, Math.round(sw * scale));
+      const ch = Math.max(1, Math.round(sh * scale));
+
+      if (!previewOrigCanvas) previewOrigCanvas = document.createElement('canvas');
+      previewOrigCanvas.width = cw;
+      previewOrigCanvas.height = ch;
+      previewOrigCanvas.getContext('2d', { willReadFrequently: true }).drawImage(sourceImg, sx, sy, sw, sh, 0, 0, cw, ch);
+
+      previewCanvas.width = cw;
+      previewCanvas.height = ch;
+      sizeHint.textContent = `${sw}×${sh}`;
+    }
+
+    function renderPreview() {
+      if (!sourceImg || !previewOrigCanvas) return;
+      const cw = previewOrigCanvas.width;
+      const ch = previewOrigCanvas.height;
+      const ctx = previewCanvas.getContext('2d', { willReadFrequently: true });
+      if (showOriginal) {
+        ctx.drawImage(previewOrigCanvas, 0, 0);
+        compareBadge.textContent = '원본';
+        return;
+      }
+      const origCtx = previewOrigCanvas.getContext('2d', { willReadFrequently: true });
+      const imgData = origCtx.getImageData(0, 0, cw, ch);
+      applyPinkCreamToImageData(imgData, cw, ch);
+      ctx.putImageData(imgData, 0, 0);
+      compareBadge.textContent = '보정 후';
+    }
+
+    function scheduleRender() {
+      if (rafPending) return;
+      rafPending = true;
+      requestAnimationFrame(() => { rafPending = false; renderPreview(); });
+    }
+
+    function handleFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          sourceImg = img;
+          uploadBox.classList.add('has-image');
+          emptyState.style.display = 'none';
+          previewCanvas.style.display = 'block';
+          compareBadge.style.display = 'inline-block';
+          btnSaveMain.disabled = false;
+          btnSaveTop.disabled = false;
+          buildPreviewBase();
+          renderPreview();
+          generateReview();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function dataURLtoBlob(dataUrl) {
+      const parts = dataUrl.split(',');
+      const mime = parts[0].match(/:(.*?);/)[1];
+      const bin = atob(parts[1]);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mime });
+    }
+
+    function exportHighRes() {
+      if (!sourceImg) return;
+      try {
+        const { sx, sy, sw, sh } = buildCropRect(sourceImg.naturalWidth, sourceImg.naturalHeight, ratioMode);
+        const maxExport = 2048;
+        const scale = Math.min(1, maxExport / Math.max(sw, sh));
+        const cw = Math.max(1, Math.round(sw * scale));
+        const ch = Math.max(1, Math.round(sh * scale));
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = cw;
+        outCanvas.height = ch;
+        const ctx = outCanvas.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(sourceImg, sx, sy, sw, sh, 0, 0, cw, ch);
+
+        const imgData = ctx.getImageData(0, 0, cw, ch);
+        applyPinkCreamToImageData(imgData, cw, ch);
+        ctx.putImageData(imgData, 0, 0);
+
+        const dataUrl = outCanvas.toDataURL('image/jpeg', 0.94);
+        if (activeModalBlobUrl) { URL.revokeObjectURL(activeModalBlobUrl); activeModalBlobUrl = null; }
+        const blobUrl = URL.createObjectURL(dataURLtoBlob(dataUrl));
+        activeModalBlobUrl = blobUrl;
+
+        modalImg.src = dataUrl;
+        modalDownloadLink.href = blobUrl;
+        modalDownloadLink.download = `minnot_review_${Date.now()}.jpg`;
+        saveModal.classList.add('open');
+      } catch {
+        showToast('저장 중 오류가 났어요.');
+      }
+    }
+
+    // ---------- 2. NATURAL REVIEW GENERATOR (NO AI CLICHES) ----------
+    let selGender = 'female';
+    let selService = 'brow';
+    let selLen = 'normal';
+    const recentHistory = [];
+
+    const POOLS = {
+      female: {
+        brow: {
+          open: [
+            "원래 눈썹 숱이 거의 없어서 아침마다 그리는 게 일이라 고민하다가 다녀왔어요",
+            "예전 눈썹문신 잔흔이 붉게 남아있어서 커버될까 걱정하면서 예약했어요",
+            "짝짝이 눈썹이라 혼자 그리면 매번 달라져서 지인 추천받고 왔습니당",
+            "인스타랑 블로그 후기 보고 자연스러워 보여서 검단 쪽 알아보다가 방문했어요",
+            "화장 안 할 때도 눈썹이 있으면 좋겠어서 반신반의하며 찾아갔어요",
+            "아라역 근처라 위치가 편해서 퇴근하고 바로 들렀어요",
+            "너무 진하거나 인위적인 눈썹은 싫어서 자연스러운 곳 찾다가 오게 됐어요"
+          ],
+          mid: [
+            "시술 전에 얼굴형이랑 눈매 보면서 어울리는 라인을 먼저 잡아주셨는데 거울 보자마자 마음에 들었어요",
+            "피부 톤에 맞춰서 색감도 설명해주시고 꼼꼼히 체크해주셔서 믿음이 갔어요",
+            "솔직히 아플까 봐 좀 긴장했는데 크림 바르고 하니까 따끔한 정도라 금방 끝났어요ㅎㅎ",
+            "1:1 프라이빗 공간이라 다른 사람 신경 안 쓰고 편하게 받았습니다",
+            "일회용 니들이랑 위생 용품도 눈앞에서 새걸로 뜯어주셔서 안심됐어요",
+            "제가 원하는 느낌 대충 말했는데도 딱 캐치해서 디자인 맞춰주시더라구요"
+          ],
+          after: [
+            "직후인데도 짱구 눈썹 전혀 아니고 원래 내 눈썹 숱 늘어난 것처럼 자연스러워요ㅜㅜ✨",
+            "거울 볼 때마다 눈썹이 깔끔해지니까 민낯도 덜 초췌해 보여서 너무 만족스러워요 💕",
+            "바로 약속 가도 될 만큼 자연스럽게 나와서 신기했어요ㅎㅎ 👀",
+            "아침에 눈썹 그리는 시간 줄어든 것만으로도 진짜 대만족입니다 👍",
+            "잔흔 티 안 나게 톤이 깔끔하게 정리돼서 진작 할 걸 싶었어요 😊"
+          ],
+          close: [
+            "주의사항도 꼼꼼하게 챙겨주셔서 관리 열심히 해볼게요 :) 💛",
+            "리터치 때 또 뵙겠습니다 감사해요! ✨",
+            "주변에서 어디서 했냐고 물어봐서 바로 추천했어요ㅎㅎ 😊",
+            "분위기도 편하고 결과물도 마음에 들어서 재방문 의사 100%예요! 💕"
+          ]
+        },
+        lash: {
+          open: [
+            "속눈썹이 완전 직모라 뷰러 집어도 금방 처져서 펌 받으러 왔어요",
+            "아침마다 마스카라 번지는 게 스트레스라 깔끔하게 펌 해보려고 예약했어요",
+            "눈매가 좀 답답해 보이는 편이라 또렷해 보이고 싶어서 방문했습니당",
+            "연장은 관리가 힘들어서 속눈썹펌 잘하는 곳 찾다가 아라역 근처로 왔어요"
+          ],
+          mid: [
+            "눈 모양이랑 속눈썹 길이 보고 컬 추천해주셔서 고민 안 하고 바로 정했어요",
+            "시술 중에 눈 시림 전혀 없었고 누워있다 보니 잠들 뻔했네요ㅎㅎ",
+            "한 올 한 올 꼼꼼히 올려주시는 게 느껴져서 편하게 믿고 맡겼어요",
+            "중간중간 불편한 곳 없는지 계속 물어봐 주셔서 좋았어요"
+          ],
+          after: [
+            "끝나고 거울 봤는데 뿌리부터 바짝 올라가서 눈이 훨씬 커 보여요! 👀✨",
+            "꺾인 느낌 없이 둥글고 예쁘게 올라가서 너무 마음에 듭니당 💕",
+            "생얼인데도 눈매가 또렷해져서 마스카라 안 발라도 될 정도예요ㅎㅎ 😊",
+            "속눈썹 결이 엉키지 않고 가지런하게 올라가서 대만족이에요 💛"
+          ],
+          close: [
+            "유지력도 좋을 것 같아서 풀릴 때쯤 또 올게요 :) ✨",
+            "다음엔 눈썹이랑 같이 받아보고 싶어요 감사합니다! 😊",
+            "기분 전환 제대로 하고 갑니다 ㅎㅎ 💕"
+          ]
+        },
+        combo: {
+          open: [
+            "눈썹이랑 속눈썹펌 한 번에 정리하고 싶어서 패키지로 예약하고 왔어요",
+            "민낯으로도 좀 깔끔해 보이고 싶어서 눈썹문신이랑 펌 같이 받았습니당",
+            "따로따로 다니기 귀찮아서 한 번에 다 되는 곳 찾다가 검단 민낯뷰티로 왔어요"
+          ],
+          mid: [
+            "디자인 상담부터 꼼꼼하게 봐주셔서 제 얼굴에 맞게 딱 균형이 잡혔어요",
+            "두 가지 같이 했는데도 생각보다 시간 금방 가고 누워있기 편했어요",
+            "눈 시림이나 통증 거의 없어서 긴장 풀고 편하게 받았습니다ㅎㅎ"
+          ],
+          after: [
+            "눈썹이랑 속눈썹 같이 하니까 진짜 화장을 거의 안 해도 또렷해 보여요ㅜㅜ✨",
+            "직후인데도 자연스럽고 눈매가 확 살아난 느낌이라 거울 계속 보게 되네요 👀",
+            "아침 준비 시간이 반으로 줄어서 너무 편할 것 같아요! 💕"
+          ],
+          close: [
+            "리터치 때 뵐게요 감사합니다 :) 😊",
+            "둘 다 너무 만족스러워서 주변에도 추천할게요ㅎㅎ 💛"
+          ]
+        },
+        retouch: {
+          open: [
+            "첫 시술 때 너무 마음에 들어서 한 달 만에 리터치 받으러 다시 왔어요",
+            "지난번에 받고 잘 지내다가 빠진 부분 조금 채우려고 리터치 방문했습니당",
+            "속눈썹펌 유지력이 좋아서 주기 맞춰서 재방문했어요 :)"
+          ],
+          mid: [
+            "그동안 지내면서 불편했던 점 없는지 먼저 체크하고 부족한 부분만 세심하게 보완해주셨어요",
+            "두 번째 방문이라 더 편한 분위기에서 금방 끝났어요ㅎㅎ",
+            "전보다 라인이 더 정교하게 맞춰져서 역시 리터치까지 받길 잘했네요"
+          ],
+          after: [
+            "리터치 받고 나니 비어 보이던 곳 없이 딱 완벽하게 자리 잡은 느낌이에요 ✨",
+            "과하지 않고 깔끔하게 마무리돼서 당분간 눈썹 걱정 안 해도 될 듯해요! 😊"
+          ],
+          close: [
+            "올 때마다 친절하게 챙겨주셔서 감사합니다 다음에 또 올게요 :) 💕",
+            "오래오래 잘 유지해볼게요 감사합니당ㅎㅎ 💛"
+          ]
+        }
+      },
+      male: {
+        brow: {
+          open: [
+            "눈썹이 흐리고 정리가 안 돼서 인상 좀 깔끔하게 바꾸려고 방문했습니다",
+            "주변에서 남자도 눈썹 하면 인상 확 달라진다고 해서 알아보다가 왔어요",
+            "면접이랑 출근 앞두고 눈썹 정리가 필요해서 예약하고 들렀습니다",
+            "티 많이 나는 건 부담스러워서 자연스럽게 하는 곳 찾다가 방문했어요"
+          ],
+          mid: [
+            "남자 눈썹이라 어떤 모양이 맞을지 몰랐는데 얼굴형 보고 추천해주셔서 고르기 편했습니다",
+            "아플까 봐 조금 긴장했는데 마취 크림 바르고 하니 크게 아픈 느낌 없이 금방 끝났네요",
+            "1:1로 조용하게 진행돼서 남자 혼자 가도 전혀 민망하거나 불편하지 않았습니다",
+            "위생 관리도 깔끔하고 설명도 이해하기 쉽게 해주셔서 좋았습니다"
+          ],
+          after: [
+            "시술 직후인데도 과하게 진하지 않고 원래 숱이 많은 것처럼 자연스럽게 나왔습니다",
+            "거울 보니 인상이 훨씬 또렷하고 단정해져서 만족스럽네요",
+            "바로 회사 출근하거나 사람 만나도 전혀 어색하지 않을 정도입니다",
+            "지저분했던 잔털 정리되고 라인 잡히니까 훨씬 깔끔해 보여요"
+          ],
+          close: [
+            "사후 관리법도 따로 안내해주셔서 편했습니다. 번창하세요! 👍",
+            "리터치 때도 잘 부탁드립니다 감사합니다.",
+            "생각보다 훨씬 자연스러워서 주변 친구들한테도 추천해야겠네요. ✨"
+          ]
+        },
+        lash: {
+          open: [
+            "속눈썹이 자꾸 눈을 찔러서 펌으로 살짝 올려보려고 방문했습니다",
+            "눈매가 처져 보여서 깔끔하게 정리할 겸 속눈썹펌 받으러 왔어요"
+          ],
+          mid: [
+            "남자라서 너무 바짝 올라가면 부담스러울까 봐 얘기했는데 자연스럽게 컬 조절해주셨습니다",
+            "시술 중에 눈 시림 없고 편해서 잠깐 쉬다가 끝난 느낌이네요"
+          ],
+          after: [
+            "눈 찌르던 게 없어져서 편하고, 티 많이 안 나면서 눈매가 깔끔해졌습니다",
+            "생각보다 어색하지 않고 단정해져서 만족스럽네요"
+          ],
+          close: [
+            "주기 되면 다시 들르겠습니다 감사합니다. 👍",
+            "깔끔하게 잘 해주셔서 감사합니다. 번창하세요!"
+          ]
+        },
+        combo: {
+          open: [
+            "눈썹이랑 속눈썹 찌르는 거 한 번에 해결하려고 같이 예약하고 왔습니다",
+            "인상 정리 좀 하고 싶어서 눈썹이랑 펌 같이 진행했습니다"
+          ],
+          mid: [
+            "둘 다 자연스러운 톤으로 맞춰주셔서 부담스럽지 않게 잘 됐습니다",
+            "설명도 깔끔하고 전체적으로 꼼꼼하게 봐주셨습니다"
+          ],
+          after: [
+            "거울 보니까 인상이 훨씬 깔끔하고 정돈된 느낌이라 만족스럽네요",
+            "직후인데도 티 많이 안 나고 자연스럽습니다"
+          ],
+          close: [
+            "관리 잘 하다가 리터치 때 다시 방문하겠습니다. 👍",
+            "감사합니다. 번창하세요! ✨"
+          ]
+        },
+        retouch: {
+          open: [
+            "첫 시술 후 자연스럽게 자리 잘 잡아서 리터치 받으러 다시 왔습니다",
+            "조금 연해진 부분만 보완하려고 시간 맞춰 재방문했습니다"
+          ],
+          mid: [
+            "착색 상태 보고 부족한 부분만 깔끔하게 채워주셔서 금방 끝났네요",
+            "전보다 라인이 더 자연스럽게 맞춰진 느낌입니다"
+          ],
+          after: [
+            "전체적으로 빈 곳 없이 단정하게 정리돼서 아주 만족합니다",
+            "이제 당분간 손댈 일 없이 깔끔하게 유지될 것 같네요"
+          ],
+          close: [
+            "올 때마다 꼼꼼히 봐주셔서 감사합니다. 번창하세요! 👍",
+            "잘 관리하겠습니다 감사합니다."
+          ]
+        }
+      }
+    };
+
+    function pickOne(arr, avoidSet) {
+      const candidates = arr.filter(x => !avoidSet.has(x));
+      const pool = candidates.length ? candidates : arr;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function generateReview() {
+      const data = POOLS[selGender][selService];
+      const avoid = new Set(recentHistory);
+      const o = pickOne(data.open, avoid);
+      const m = pickOne(data.mid, avoid);
+      const a = pickOne(data.after, avoid);
+      const c = pickOne(data.close, avoid);
+
+      let lines;
+      if (selLen === 'short') {
+        // 2~3줄 담백 버전
+        const combos = [
+          [o + ".", a + " " + c],
+          [m + ".", a + "\n" + c],
+          [o + ".\n" + a + ".", c]
+        ];
+        lines = combos[Math.floor(Math.random() * combos.length)].join("\n");
+      } else {
+        // 4~5줄 자연스러운 후기
+        lines = `${o}.\n${m}.\n\n${a}.\n${c}`;
+      }
+
+      recentHistory.push(o, m, a, c);
+      if (recentHistory.length > 12) recentHistory.splice(0, recentHistory.length - 12);
+
+      document.getElementById('reviewText').value = lines;
+    }
+
+    // ---------- 3. EVENTS ----------
+    uploadBox.addEventListener('click', () => {
+      if (!sourceImg) fileInput.click();
+    });
+    btnPickTop.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+
+    btnSaveTop.addEventListener('click', exportHighRes);
+    btnSaveMain.addEventListener('click', exportHighRes);
+    btnCloseModal.addEventListener('click', () => saveModal.classList.remove('open'));
+    saveModal.addEventListener('click', (e) => {
+      if (e.target === saveModal) saveModal.classList.remove('open');
+    });
+
+    btnToggleTune.addEventListener('click', () => {
+      const open = slidersWrap.classList.toggle('open');
+      btnToggleTune.textContent = open ? '세부 톤 조절 접기 ▴' : '세부 톤 조절 열기 ▾';
+    });
+
+    document.querySelectorAll('[data-ratio]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-ratio]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ratioMode = btn.dataset.ratio;
+        if (sourceImg) { buildPreviewBase(); renderPreview(); }
+      });
+    });
+
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const p = PRESETS[btn.dataset.preset];
+        slPink.value = p.pink;
+        slDeYellow.value = p.deYellow;
+        slBright.value = p.bright;
+        slSmooth.value = p.smooth;
+        slBlush.value = p.blush;
+        slDeRed.value = p.deRed;
+        syncSliderUI();
+        renderPreview();
+      });
+    });
+
+    [slPink, slDeYellow, slBright, slSmooth, slBlush, slDeRed].forEach(sl => {
+      sl.addEventListener('input', () => {
+        syncSliderUI();
+        scheduleRender();
+      });
+    });
+
+    function startCompare(e) {
+      if (!sourceImg) return;
+      if (e.cancelable) e.preventDefault();
+      showOriginal = true;
+      renderPreview();
+    }
+    function endCompare() {
+      if (!showOriginal) return;
+      showOriginal = false;
+      renderPreview();
+    }
+    previewCanvas.addEventListener('touchstart', startCompare, { passive: false });
+    previewCanvas.addEventListener('touchend', endCompare);
+    previewCanvas.addEventListener('touchcancel', endCompare);
+    previewCanvas.addEventListener('mousedown', startCompare);
+    window.addEventListener('mouseup', endCompare);
+
+    // Review controls
+    document.querySelectorAll('#genderChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#genderChips .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selGender = btn.dataset.gender;
+        document.getElementById('toneLabel').textContent = selGender === 'female' ? '여자 말투' : '남자 말투';
+        generateReview();
+      });
+    });
+
+    document.querySelectorAll('#serviceChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#serviceChips .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selService = btn.dataset.service;
+        generateReview();
+      });
+    });
+
+    document.querySelectorAll('#lenChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#lenChips .chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selLen = btn.dataset.len;
+        generateReview();
+      });
+    });
+
+    document.getElementById('btnReroll').addEventListener('click', generateReview);
+
+    document.getElementById('btnCopyReview').addEventListener('click', async () => {
+      const ta = document.getElementById('reviewText');
+      const txt = ta.value;
+      let ok = false;
+      // 일반 브라우저(사파리·크롬)에서는 Clipboard API를 먼저 시도
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(txt);
+          ok = true;
+        } catch {}
+      }
+      if (!ok) {
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, txt.length);
+        try { ok = document.execCommand('copy'); } catch {}
+      }
+      showToast(ok ? '리뷰 멘트를 복사했어요!' : '글이 전체 선택됐어요. 꾹 눌러서 복사해 주세요!');
+    });
+
+    syncSliderUI();
+    generateReview();
+
+    // ---------- 4. SELF-CONTAINED QR GENERATOR & MODAL ----------
+    const QR = (() => {
+      const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x; LOG[x] = i;
+        x <<= 1; if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+      const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+
+      function rsGenPoly(deg) {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(p.length + 1).fill(0);
+          const r = EXP[i];
+          for (let j = 0; j < p.length; j++) {
+            next[j] ^= p[j];
+            next[j + 1] ^= gfMul(p[j], r);
+          }
+          p = next;
+        }
+        return p;
+      }
+
+      function rsEncode(data, ecLen) {
+        const gen = rsGenPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const factor = res[i];
+          if (factor !== 0) {
+            for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], factor);
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      const EC_L = [
+        null,
+        [19, 7, 1, 19, 0, 0], [34, 10, 1, 34, 0, 0], [55, 15, 1, 55, 0, 0], [80, 20, 1, 80, 0, 0],
+        [108, 26, 1, 108, 0, 0], [136, 18, 2, 68, 0, 0], [156, 20, 2, 78, 0, 0], [194, 24, 2, 97, 0, 0],
+        [232, 30, 2, 116, 0, 0], [274, 18, 2, 68, 2, 69], [324, 20, 4, 81, 0, 0], [370, 24, 2, 92, 2, 93],
+        [428, 26, 4, 107, 0, 0], [461, 30, 3, 115, 1, 116], [523, 22, 5, 87, 1, 88], [589, 24, 5, 98, 1, 99],
+        [647, 28, 1, 107, 5, 108], [721, 30, 5, 120, 1, 121], [795, 28, 3, 113, 4, 114], [861, 28, 3, 107, 5, 108],
+        [932, 28, 4, 116, 4, 117], [1006, 28, 2, 111, 7, 112], [1094, 30, 4, 121, 5, 122], [1174, 30, 6, 117, 4, 118],
+        [1276, 26, 8, 106, 4, 107]
+      ];
+      const ALIGN_POS = [
+        [], [], [6,18], [6,22], [6,26], [6,30], [6,34],
+        [6,22,38], [6,24,42], [6,26,46], [6,28,50], [6,30,54], [6,32,58], [6,34,62],
+        [6,26,46,66], [6,26,48,70], [6,26,50,74], [6,30,54,78], [6,30,56,82], [6,30,58,86], [6,34,62,90],
+        [6,28,50,72,94], [6,26,50,74,98], [6,30,54,78,102], [6,28,54,80,106], [6,32,58,84,110]
+      ];
+
+      function encode(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 1;
+        for (; ver <= 25; ver++) {
+          const cap = EC_L[ver][0] * 8;
+          const hdr = 4 + (ver < 10 ? 8 : 16);
+          if (hdr + bytes.length * 8 <= cap) break;
+        }
+        if (ver > 25) throw new Error('Too long');
+        const [totalData, ecLen, b1, d1, b2, d2] = EC_L[ver];
+        const bits = [];
+        const pushBits = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        pushBits(0b0100, 4);
+        pushBits(bytes.length, ver < 10 ? 8 : 16);
+        for (const b of bytes) pushBits(b, 8);
+        pushBits(0, Math.min(4, totalData * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataCw = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let v = 0;
+          for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+          dataCw.push(v);
+        }
+        const pad = [0xec, 0x11];
+        for (let i = 0; dataCw.length < totalData; i++) dataCw.push(pad[i & 1]);
+
+        const blocks = [], ecs = [];
+        let off = 0;
+        for (let i = 0; i < b1; i++) { const blk = dataCw.slice(off, off + d1); off += d1; blocks.push(blk); ecs.push(rsEncode(blk, ecLen)); }
+        for (let i = 0; i < b2; i++) { const blk = dataCw.slice(off, off + d2); off += d2; blocks.push(blk); ecs.push(rsEncode(blk, ecLen)); }
+
+        const finalBytes = [];
+        const maxD = Math.max(d1, d2);
+        for (let i = 0; i < maxD; i++) for (const blk of blocks) if (i < blk.length) finalBytes.push(blk[i]);
+        for (let i = 0; i < ecLen; i++) for (const ec of ecs) finalBytes.push(ec[i]);
+
+        const size = ver * 4 + 17;
+        const mod = Array.from({ length: size }, () => new Int8Array(size));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+        const setFunc = (r, c, v) => { mod[r][c] = v ? 1 : 0; isFunc[r][c] = 1; };
+
+        const drawFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+            const r = r0 + dr, c = c0 + dc;
+            if (r < 0 || r >= size || c < 0 || c >= size) continue;
+            const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+            setFunc(r, c, inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)));
+          }
+        };
+        drawFinder(0, 0); drawFinder(0, size - 7); drawFinder(size - 7, 0);
+
+        const ap = ALIGN_POS[ver];
+        for (const r of ap) for (const c of ap) {
+          if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) setFunc(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+        }
+        for (let i = 8; i < size - 8; i++) {
+          if (!isFunc[6][i]) setFunc(6, i, (i & 1) === 0);
+          if (!isFunc[i][6]) setFunc(i, 6, (i & 1) === 0);
+        }
+        setFunc(size - 8, 8, 1);
+        for (let i = 0; i < 9; i++) { if (!isFunc[8][i]) isFunc[8][i] = 1; if (!isFunc[i][8]) isFunc[i][8] = 1; }
+        for (let i = 0; i < 8; i++) { if (!isFunc[8][size - 1 - i]) isFunc[8][size - 1 - i] = 1; if (!isFunc[size - 1 - i][8]) isFunc[size - 1 - i][8] = 1; }
+        if (ver >= 7) {
+          let rem = ver;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >> 11) * 0x1f25);
+          const vbits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (vbits >> i) & 1;
+            const a = size - 11 + (i % 3), b = Math.floor(i / 3);
+            setFunc(a, b, bit); setFunc(b, a, bit);
+          }
+        }
+
+        const allBits = [];
+        for (const b of finalBytes) for (let i = 7; i >= 0; i--) allBits.push((b >> i) & 1);
+        let bitIdx = 0;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let vert = 0; vert < size; vert++) {
+            for (let j = 0; j < 2; j++) {
+              const c = right - j;
+              const upward = ((right + 1) & 2) === 0;
+              const r = upward ? (size - 1 - vert) : vert;
+              if (!isFunc[r][c]) {
+                const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+                mod[r][c] = bit ^ (((r + c) & 1) === 0 ? 1 : 0);
+              }
+            }
+          }
+        }
+
+        const fmt = 0x77c4; // EC L (01) + Mask 0 (000)
+        for (let i = 0; i < 6; i++) setFunc(8, i, (fmt >> (14 - i)) & 1);
+        setFunc(8, 7, (fmt >> 8) & 1);
+        setFunc(8, 8, (fmt >> 7) & 1);
+        setFunc(7, 8, (fmt >> 6) & 1);
+        for (let i = 9; i < 15; i++) setFunc(14 - i, 8, (fmt >> (14 - i)) & 1);
+        for (let i = 0; i < 7; i++) setFunc(size - 1 - i, 8, (fmt >> i) & 1);
+        for (let i = 7; i < 15; i++) setFunc(8, size - 15 + i, (fmt >> i) & 1);
+
+        return mod;
+      }
+      return { encode };
+    })();
+
+    function toBase64Url(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    const qrModal = document.getElementById('qrModal');
+    const qrCanvas = document.getElementById('qrCanvas');
+    document.getElementById('btnShowQr').addEventListener('click', () => {
+      const txt = document.getElementById('reviewText').value.trim();
+      const targetUrl = 'https://dmsal12549-sketch.github.io/review/?b=' + toBase64Url(txt);
+      try {
+        const mod = QR.encode(targetUrl);
+        const n = mod.length;
+        const pad = 2;
+        const cell = Math.floor(240 / (n + pad * 2));
+        const px = (n + pad * 2) * cell;
+        qrCanvas.width = px;
+        qrCanvas.height = px;
+        const ctx = qrCanvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, px, px);
+        ctx.fillStyle = '#111111';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (mod[r][c]) ctx.fillRect((c + pad) * cell, (r + pad) * cell, cell, cell);
+          }
+        }
+        qrModal.classList.add('open');
+      } catch {
+        showToast('멘트가 너무 길어 QR 생성에 실패했어요. 조금 줄여 주세요.');
+      }
+    });
+    document.getElementById('btnCloseQr').addEventListener('click', () => qrModal.classList.remove('open'));
+    qrModal.addEventListener('click', (e) => {
+      if (e.target === qrModal) qrModal.classList.remove('open');
+    });
+  </script>
+</body>
+</html>
