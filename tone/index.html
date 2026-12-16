@@ -494,7 +494,7 @@
     velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
     velvetRose:  { pink: 72, deYellow: 55, bright: 54, smooth: 25, blush: 65, deRed: 45 },
     milkyWay:    { pink: 60, deYellow: 40, bright: 56, smooth: 35, blush: 58, deRed: 40 },
-    milkyRose:   { pink: 66, deYellow: 48, bright: 55, smooth: 30, blush: 62, deRed: 42 }
+    milkyRose:   { pink: 64, deYellow: 42, bright: 56, smooth: 32, blush: 60, deRed: 40 }
   };
 
   const LS_KEY = 'minnot_photo_tone_settings_v1';
@@ -702,19 +702,18 @@
     const isMilkyRose = (activePreset === 'milkyRose');
     let lut, rDelta, gDelta, bDelta;
     if (isMilkyRose) {
-      // 도자기 로즈 + 밀크웨이 50:50 조합
-      const gamma = 1.02 - brightAmt * 0.13;
+      // 도자기 로즈 + 밀크웨이 (밀크웨이 비중 살짝 상향: 맑고 보송한 우유-크림 로즈)
+      const gamma = 1.0 - brightAmt * 0.13;
       lut = new Uint8ClampedArray(256);
       for (let v = 0; v < 256; v++) {
         let n = v / 255;
-        if (n > 0.76) n = 0.76 + (n - 0.76) * 0.71;
-        n = Math.pow(n, gamma);
-        n = (n - 0.012) / 0.988 * 255;
+        if (n > 0.77) n = 0.77 + (n - 0.77) * 0.70;
+        n = Math.pow(n, gamma) * 252 + 3;
         lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
       }
-      rDelta = pinkAmt * 13.2;
-      gDelta = pinkAmt * 2.3;
-      bDelta = pinkAmt * 2.2;
+      rDelta = pinkAmt * 13.8;
+      gDelta = pinkAmt * 2.4;
+      bDelta = pinkAmt * 1.3;
     } else if (isMilky) {
       // 스노우 Milky way 톤: 따뜻한 우유 크림-피치 + 다크초코 섀도우 + 부드러운 하이라이트
       const gamma = 1.0 - brightAmt * 0.12;
