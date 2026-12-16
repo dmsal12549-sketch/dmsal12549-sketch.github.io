@@ -424,6 +424,11 @@
         </div>
       </div>
 
+      <div class="slider-row" style="margin-bottom: 12px; padding: 10px 12px; background: var(--bg); border: 1px solid var(--border); border-radius: 12px;">
+        <div class="slider-head"><span style="font-weight:700;">🎛️ 필터 강도</span><span class="slider-val" id="valStrength">100%</span></div>
+        <input type="range" id="slStrength" min="0" max="100" value="100">
+      </div>
+
       <div class="sliders">
         <div class="slider-row">
           <div class="slider-head"><span>핑크 생기</span><span class="slider-val" id="valPink">68</span></div>
@@ -675,6 +680,7 @@
 
     const imgData = ctx.getImageData(0, 0, cw, ch);
     const d = imgData.data;
+    const origCopy = new Uint8ClampedArray(d);
 
     const pinkAmt = Number(slPink.value) / 100;
     const deYellowAmt = Number(slDeYellow.value) / 100;
@@ -698,9 +704,9 @@
         n = n * 255;
         lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
       }
-      rDelta = pinkAmt * 12.0;
-      gDelta = pinkAmt * 1.5;
-      bDelta = pinkAmt * 4.5;
+      rDelta = pinkAmt * 12.5;
+      gDelta = pinkAmt * 2.1;
+      bDelta = pinkAmt * 3.8;
     } else if (isPeach) {
       const gamma = 1.0 - brightAmt * 0.17;
       const lift = 6 + brightAmt * 14;
@@ -862,6 +868,17 @@
       d.set(toned);
     }
 
+    const slStEl = document.getElementById('slStrength');
+    const strength = slStEl ? (Number(slStEl.value) / 100) : 1;
+    if (strength < 1) {
+      const inv = 1 - strength;
+      for (let i = 0; i < d.length; i += 4) {
+        d[i]     = (origCopy[i]     * inv + d[i]     * strength + 0.5) | 0;
+        d[i + 1] = (origCopy[i + 1] * inv + d[i + 1] * strength + 0.5) | 0;
+        d[i + 2] = (origCopy[i + 2] * inv + d[i + 2] * strength + 0.5) | 0;
+      }
+    }
+
     ctx.putImageData(imgData, 0, 0);
   }
 
@@ -975,6 +992,15 @@
       renderPreview();
     });
   });
+
+  const slStrength = document.getElementById('slStrength');
+  const valStrength = document.getElementById('valStrength');
+  if (slStrength) {
+    slStrength.addEventListener('input', () => {
+      if (valStrength) valStrength.textContent = slStrength.value + '%';
+      renderPreview();
+    });
+  }
 
   document.querySelectorAll('[data-ratio]').forEach(btn => {
     btn.addEventListener('click', () => {
