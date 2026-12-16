@@ -556,7 +556,7 @@
       softNatural: { pink: 45, deYellow: 45, bright: 48, smooth: 35, blush: 28, deRed: 40 },
       menClean:    { pink: 0, deYellow: 60, bright: 55, smooth: 55, blush: 0, deRed: 55 },
       velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
-      velvetRose:  { pink: 75, deYellow: 75, bright: 66, smooth: 42, blush: 62, deRed: 45 }
+      velvetRose:  { pink: 72, deYellow: 55, bright: 54, smooth: 25, blush: 65, deRed: 45 }
     };
 
     const fileInput = document.getElementById('fileInput');
@@ -649,21 +649,35 @@
       const blushAmt = Number(slBlush.value) / 100;
       const deRedAmt = Number(slDeRed.value) / 100;
 
-      const isPeach = (currentPreset === 'velvetPeach' || currentPreset === 'velvetRose');
+      const isPeach = (currentPreset === 'velvetPeach');
       const isRose = (currentPreset === 'velvetRose');
       let lut, rDelta, gDelta, bDelta;
-      if (isPeach) {
-        const gamma = 1 - brightAmt * (isRose ? 0.19 : 0.17);
-        const lift = (isRose ? 7 : 6) + brightAmt * (isRose ? 15 : 14);
+      if (isRose) {
+        const gamma = 1.04 - brightAmt * 0.14;
+        lut = new Uint8ClampedArray(256);
+        for (let v = 0; v < 256; v++) {
+          let n = v / 255;
+          if (n > 0.75) n = 0.75 + (n - 0.75) * 0.72;
+          n = Math.pow(n, gamma);
+          n = (n - 0.025) / 0.975;
+          n = n * 255;
+          lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
+        }
+        rDelta = pinkAmt * 12.0;
+        gDelta = pinkAmt * 1.5;
+        bDelta = pinkAmt * 4.5;
+      } else if (isPeach) {
+        const gamma = 1 - brightAmt * 0.17;
+        const lift = 6 + brightAmt * 14;
         const scaleOut = 255 - lift;
         lut = new Uint8ClampedArray(256);
         for (let v = 0; v < 256; v++) {
           const n = (v / 255) ** gamma * scaleOut + lift;
           lut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
         }
-        rDelta = isRose ? (pinkAmt * 11.5) : (pinkAmt * 13.0);
-        gDelta = isRose ? (pinkAmt * 1.5)  : (pinkAmt * 2.2);
-        bDelta = isRose ? (pinkAmt * 8.5)  : (pinkAmt * 5.2);
+        rDelta = pinkAmt * 13.0;
+        gDelta = pinkAmt * 2.2;
+        bDelta = pinkAmt * 5.2;
       } else {
         const brightShift = brightAmt * 18;
         const contrast = 1 + (0.04 + brightAmt * 0.06);
@@ -810,7 +824,7 @@
           }
         }
 
-        const maxBlend = isPeach ? (smoothAmt * 0.24) : (smoothAmt * 0.32);
+        const maxBlend = (isPeach || isRose) ? (smoothAmt * 0.22) : (smoothAmt * 0.32);
         for (let y = 0; y < ch; y++) {
           const rOff = y * rowStride;
           const rUp = (y > 0 ? y - 1 : 0) * rowStride;
@@ -846,7 +860,7 @@
               }
             }
 
-            const sh = isPeach ? 0.55 : 0.35;
+            const sh = isRose ? 0.65 : (isPeach ? 0.55 : 0.35);
             r += (toned[i] * 4 - toned[iL] - toned[iR] - toned[iU] - toned[iD]) * sh * 0.25;
             g += (toned[i + 1] * 4 - toned[iL + 1] - toned[iR + 1] - toned[iU + 1] - toned[iD + 1]) * sh * 0.25;
             b += (toned[i + 2] * 4 - toned[iL + 2] - toned[iR + 2] - toned[iU + 2] - toned[iD + 2]) * sh * 0.25;
