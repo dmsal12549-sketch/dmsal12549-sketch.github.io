@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#FAF7F5">
+<title>리뷰 남기기 · 민낯뷰티 인천점</title>
+<style>
+  :root {
+    --bg: #FAF7F5;
+    --surface: #FFFFFF;
+    --border: #EDE1DB;
+    --text: #2B2220;
+    --text-sub: #83726D;
+    --accent: #C77D84;
+    --accent-deep: #B0666E;
+    --accent-soft: #F9EBEC;
+    --shadow: 0 10px 30px rgba(90, 58, 55, 0.07);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100svh;
+    padding: max(28px, env(safe-area-inset-top)) 20px calc(28px + env(safe-area-inset-bottom));
+    background:
+      radial-gradient(120% 60% at 50% -10%, #FBEFF0 0%, rgba(251, 239, 240, 0) 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.6;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 460px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .top {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+    padding: 4px 0 2px;
+  }
+  .brand {
+    margin: 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    color: var(--accent-deep);
+    text-transform: uppercase;
+  }
+  .brand-rule {
+    width: 28px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.5;
+  }
+  h1 {
+    margin: 2px 0 0;
+    font-size: clamp(21px, 6vw, 25px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.4;
+  }
+  .lead {
+    margin: 0;
+    font-size: 14px;
+    color: var(--text-sub);
+    line-height: 1.7;
+    text-wrap: balance;
+    max-width: 21em;
+  }
+
+  .card {
+    position: relative;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 20px 18px 22px;
+    box-shadow: var(--shadow);
+  }
+  .card-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: var(--accent-deep);
+    text-transform: uppercase;
+  }
+  .dot {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .review {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.8;
+    letter-spacing: -0.01em;
+    white-space: pre-wrap;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .fallback-note {
+    margin: -8px 2px 0;
+    font-size: 12px;
+    color: var(--text-sub);
+    text-align: center;
+    line-height: 1.6;
+  }
+  .fallback-note[hidden] { display: none; }
+
+  .actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 58px;
+    padding: 16px 18px;
+    border-radius: 16px;
+    font-family: inherit;
+    font-size: 16.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.18s ease, background 0.18s ease, color 0.18s ease;
+  }
+  .btn:active { transform: scale(0.985); }
+  .btn-primary {
+    border: 1px solid var(--accent);
+    background: linear-gradient(180deg, #CE868C 0%, var(--accent) 55%, var(--accent-deep) 100%);
+    color: #fff;
+    box-shadow: 0 8px 20px rgba(176, 102, 110, 0.24);
+  }
+  .btn-primary.is-done {
+    background: #6E7F62;
+    border-color: #6E7F62;
+    box-shadow: 0 8px 20px rgba(110, 127, 98, 0.22);
+  }
+  .btn-ghost {
+    border: 1.5px solid #E6D2CE;
+    background: var(--surface);
+    color: var(--accent-deep);
+  }
+  .btn-ghost.is-ready {
+    animation: nudge 1.6s ease 2;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  @keyframes nudge {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-2px); }
+    75% { transform: translateX(2px); }
+  }
+  .btn svg { flex: none; }
+
+  .tip {
+    margin: -2px 0 0;
+    font-size: 12.5px;
+    color: var(--text-sub);
+    text-align: center;
+    line-height: 1.7;
+  }
+
+  footer {
+    margin-top: 6px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(197, 173, 166, 0.35);
+    text-align: center;
+    font-size: 11.5px;
+    color: #A3938E;
+    line-height: 1.8;
+  }
+  footer strong { color: #8E7C77; font-weight: 600; }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(26px + env(safe-area-inset-bottom));
+    transform: translate(-50%, 14px);
+    max-width: min(92vw, 400px);
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: rgba(43, 34, 32, 0.92);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    line-height: 1.5;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 20;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .btn, .toast { transition: none; }
+    .btn-ghost.is-ready { animation: none; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <p class="brand">민낯뷰티 인천점</p>
+    <span class="brand-rule" aria-hidden="true"></span>
+    <h1>오늘 시술, 어떠셨나요?</h1>
+    <p class="lead">아래 문구를 복사해서 네이버 리뷰에 붙여넣기만 하면 돼요. 말투는 편하게 고치셔도 괜찮아요.</p>
+  </div>
+
+  <section class="card" aria-label="후기 문구">
+    <p class="card-label"><span class="dot" aria-hidden="true"></span>Review</p>
+    <p class="review" id="reviewText" tabindex="0"></p>
+  </section>
+
+  <p class="fallback-note" id="fallbackNote" hidden>기본 문구예요. 오늘 받으신 시술에 맞게 고쳐 쓰셔도 좋아요.</p>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" id="copyBtn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6.5A2.5 2.5 0 0 0 4 5.5v6A2.5 2.5 0 0 0 6.5 14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span id="copyLabel">리뷰 문구 복사하기</span>
+    </button>
+    <a class="btn btn-ghost" id="naverBtn" href="https://m.place.naver.com/place/1252068316/review/visitor" target="_blank" rel="noopener">
+      네이버 리뷰 쓰러 가기
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+  </div>
+
+  <p class="tip">네이버 리뷰 칸을 길게 눌러 <strong>붙여넣기</strong>를 누르면 끝이에요.</p>
+
+  <footer>
+    <strong>민낯뷰티 인천점</strong><br>
+    인천 검단 원당동 · 국제프라자3차 501호<br>
+    후기는 쓰고 싶으신 만큼만 남겨 주세요 :)
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite">복사했어요! 네이버 리뷰에 붙여넣기 하세요</div>
+
+<script>
+(function () {
+  var FALLBACK = '상담부터 시술 마무리까지 하나하나 설명해 주셔서 편하게 받았어요.\n제 얼굴형이랑 피부톤에 맞춰 자연스럽게 잡아 주셔서 마음에 들고, 중간중간 괜찮은지 물어봐 주신 것도 좋았습니다.\n다음에 또 갈게요!';
+
+  var reviewEl = document.getElementById('reviewText');
+  var copyBtn = document.getElementById('copyBtn');
+  var copyLabel = document.getElementById('copyLabel');
+  var naverBtn = document.getElementById('naverBtn');
+  var toastEl = document.getElementById('toast');
+  var fallbackNote = document.getElementById('fallbackNote');
+  var toastTimer = null;
+  var labelTimer = null;
+
+  var text = FALLBACK;
+  var hasText = false;
+  try {
+    var raw = new URLSearchParams(window.location.search).get('t');
+    if (raw && raw.trim()) { text = raw.trim(); hasText = true; }
+  } catch (e) {}
+  reviewEl.textContent = text;
+  if (!hasText) fallbackNote.hidden = false;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 3200);
+  }
+
+  function legacyCopy(value) {
+    var ta = document.createElement('textarea');
+    ta.value = value;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '0';
+    ta.style.left = '0';
+    ta.style.width = '1px';
+    ta.style.height = '1px';
+    ta.style.padding = '0';
+    ta.style.border = 'none';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    var ok = false;
+    try {
+      ta.focus();
+      ta.select();
+      ta.setSelectionRange(0, value.length);
+      ok = document.execCommand('copy');
+    } catch (e) {
+      ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+  }
+
+  function markCopied() {
+    copyBtn.classList.add('is-done');
+    copyLabel.textContent = '복사했어요';
+    naverBtn.classList.add('is-ready');
+    clearTimeout(labelTimer);
+    labelTimer = setTimeout(function () {
+      copyBtn.classList.remove('is-done');
+      copyLabel.textContent = '리뷰 문구 복사하기';
+      naverBtn.classList.remove('is-ready');
+    }, 4000);
+    naverBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function markFailed() {
+    var range = document.createRange();
+    range.selectNodeContents(reviewEl);
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    showToast('복사가 안 됐어요. 문구를 길게 눌러 복사해 주세요.');
+  }
+
+  copyBtn.addEventListener('click', function () {
+    var done = function (ok) {
+      if (ok) {
+        showToast('복사했어요! 네이버 리뷰에 붙여넣기 하세요');
+        markCopied();
+      } else {
+        if (legacyCopy(text)) {
+          showToast('복사했어요! 네이버 리뷰에 붙여넣기 하세요');
+          markCopied();
+        } else {
+          markFailed();
+        }
+      }
+    };
+
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      done(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
