@@ -494,7 +494,7 @@
     velvetPeach: { pink: 65, deYellow: 45, bright: 58, smooth: 40, blush: 55, deRed: 40 },
     velvetRose:  { pink: 72, deYellow: 55, bright: 54, smooth: 25, blush: 65, deRed: 45 },
     milkyWay:    { pink: 60, deYellow: 40, bright: 56, smooth: 35, blush: 58, deRed: 40 },
-    milkyRose:   { pink: 55, deYellow: 55, bright: 56, smooth: 26, blush: 52, deRed: 35 }
+    milkyRose:   { pink: 64, deYellow: 42, bright: 56, smooth: 32, blush: 60, deRed: 40 }
   };
 
   const LS_KEY = 'minnot_photo_tone_settings_v1';
@@ -706,23 +706,14 @@
       let pLut = new Uint8ClampedArray(256);
       let rd = 0, gd = 0, bd = 0, sm = 0.36, shv = 0.35;
       if (pName === 'milkyRose') {
-        // 맑은 밀크웨이 커브(노란기 제거 + B 보정 + 부드러운 섀도우)
-        const xp = [0.0, 0.12, 0.32, 0.55, 0.78, 1.0];
-        const fp = [0.0, 0.085, 0.34, 0.64, 0.85, 0.93];
+        const gamma = 1.0 - brightAmt * 0.13;
         for (let v = 0; v < 256; v++) {
-          const x = v / 255;
-          let y = fp[5];
-          for (let k = 0; k < 5; k++) {
-            if (x <= xp[k + 1]) {
-              const t = (x - xp[k]) / (xp[k + 1] - xp[k]);
-              y = fp[k] + t * (fp[k + 1] - fp[k]);
-              break;
-            }
-          }
-          const n = Math.pow(y, 1.02 - brightAmt * 0.04) * 255;
+          let n = v / 255;
+          if (n > 0.77) n = 0.77 + (n - 0.77) * 0.70;
+          n = Math.pow(n, gamma) * 252 + 3;
           pLut[v] = n < 0 ? 0 : (n > 255 ? 255 : (n + 0.5) | 0);
         }
-        rd = 2.0 + pinkAmt * 5.0; gd = -2.0; bd = 1.5 + deYellowAmt * 2.5; sm = 0.25; shv = 0.52;
+        rd = pinkAmt * 13.8; gd = pinkAmt * 2.4; bd = pinkAmt * 1.3; sm = 0.24; shv = 0.58;
       } else if (pName === 'velvetRose') {
         const gamma = 1.04 - brightAmt * 0.14;
         for (let v = 0; v < 256; v++) {
