@@ -136,6 +136,12 @@
       padding: 2px 10px;
       background: var(--surface);
     }
+    nav .langs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
 
     /* Header — mobile: brand on top line, all 5 menu items on the next */
     @media (max-width: 720px) {
@@ -451,8 +457,10 @@
       <a href="#before-after">Before &amp; After</a>
       <a href="#process">Process</a>
       <a href="#studio">Studio</a>
-      <a class="lang" href="/jp/" hreflang="ja" lang="ja">日本語</a>
-      <a class="lang" href="/cn/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <span class="langs">
+        <a class="lang" href="/jp/" hreflang="ja" lang="ja">日本語</a>
+        <a class="lang" href="/cn/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      </span>
     </nav>
   </div>
 </header>

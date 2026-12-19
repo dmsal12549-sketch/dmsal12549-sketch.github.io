@@ -142,6 +142,12 @@
       padding: 2px 10px;
       background: var(--surface);
     }
+    nav .langs {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
 
     /* Header — mobile: brand on top line, menu items on the next */
     @media (max-width: 720px) {
@@ -530,8 +536,10 @@
       <a href="#before-after">Before &amp; After</a>
       <a href="#process">施術の流れ</a>
       <a href="#studio">アクセス</a>
-      <a class="lang" href="/" hreflang="ko" lang="ko">한국어</a>
-      <a class="lang" href="/cn/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      <span class="langs">
+        <a class="lang" href="/" hreflang="ko" lang="ko">한국어</a>
+        <a class="lang" href="/cn/" hreflang="zh-Hans" lang="zh-Hans">中文</a>
+      </span>
     </nav>
   </div>
 </header>
